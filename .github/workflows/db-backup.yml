@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     services:
       scratch:
-        image: postgres:17
+        image: postgres:18
         env: { POSTGRES_USER: check, POSTGRES_PASSWORD: check, POSTGRES_DB: check }
         ports: ['5432:5432']
         options: --health-cmd "pg_isready -U check" --health-interval 5s --health-retries 10
@@ -29,9 +29,9 @@ jobs:
         run: |
           test -n "$DB" && test -n "$PASS" || { echo "Missing secrets"; exit 1; }
           f="erp-$(date -u +%Y%m%d-%H%M).dump"
-          docker run --rm -e DB postgres:17 sh -c 'pg_dump --format=custom --no-owner "$DB"' > "$f"
+          docker run --rm -e DB postgres:18 sh -c 'pg_dump --format=custom --no-owner "$DB"' > "$f"
           test -s "$f"
-          docker run --rm --network host -v "$PWD:/w" -w /w postgres:17 sh scripts/verify-backup.sh "$f" postgresql://check:check@localhost:5432/check
+          docker run --rm --network host -v "$PWD:/w" -w /w postgres:18 sh scripts/verify-backup.sh "$f" postgresql://check:check@localhost:5432/check
           gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" --symmetric --cipher-algo AES256 -o "$f.gpg" "$f"
           rm "$f"
           echo "FILE=$f.gpg" >> "$GITHUB_ENV"
