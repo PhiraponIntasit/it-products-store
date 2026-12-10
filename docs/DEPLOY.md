@@ -112,7 +112,7 @@ Project → Settings → **Domains** → เพิ่มโดเมนบริ
 - กู้คืน:
   ```bash
   gpg -d erp-YYYYMMDD-HHMM.dump.gpg > erp.dump
-  pg_restore --clean --if-exists --no-owner -d "<DATABASE_URL_UNPOOLED>" erp.dump
+  pg_restore --clean --if-exists --no-owner --no-acl -d "<DATABASE_URL_UNPOOLED>" erp.dump
   ```
   ⚠️ ตาราง `AuditLog` มี trigger ห้ามลบ — กู้ลงฐานข้อมูลใหม่ที่ว่างเปล่า (สร้าง Neon branch/DB ใหม่) แล้วสลับ `DATABASE_URL` จะง่ายกว่ากู้ทับ
 

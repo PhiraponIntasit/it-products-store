@@ -9,7 +9,7 @@ DIR=$(dirname "$0"); NAME="restore_check_$$"
 SCRATCH=$(printf '%s' "$ADMIN" | sed -E "s#/[^/?]+(\?|$)#/$NAME\1#")
 psql "$ADMIN" -qc "CREATE DATABASE $NAME" >/dev/null
 trap 'psql "$ADMIN" -qc "DROP DATABASE IF EXISTS $NAME" >/dev/null' EXIT
-pg_restore --no-owner --exit-on-error -d "$SCRATCH" "$DUMP"
+pg_restore --no-owner --no-acl --exit-on-error -d "$SCRATCH" "$DUMP"
 echo "── restored $(basename "$DUMP")"
 psql "$SCRATCH" -Atc 'SELECT COUNT(*) || '"' migrations applied, last: '"' || MAX("migration_name") FROM "_prisma_migrations" WHERE "finished_at" IS NOT NULL'
 psql "$SCRATCH" -At -F ' ' -c "SELECT 'orders', COUNT(*) FROM \"Order\" UNION ALL SELECT 'payments', COUNT(*) FROM \"Payment\" UNION ALL SELECT 'products', COUNT(*) FROM \"InventoryItem\" UNION ALL SELECT 'serials', COUNT(*) FROM \"SerialNumber\" UNION ALL SELECT 'customers', COUNT(*) FROM \"Customer\" UNION ALL SELECT 'claims', COUNT(*) FROM \"Claim\" UNION ALL SELECT 'audit log', COUNT(*) FROM \"AuditLog\""
