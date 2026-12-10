@@ -6,10 +6,11 @@ import { NextResponse, type NextRequest } from 'next/server';
 export function proxy(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.set('x-erp-path', request.nextUrl.pathname + request.nextUrl.search);
+  headers.set('x-erp-area', 'staff'); // the page takes the back office's light/dark choice (src/server/theme.ts)
   return NextResponse.next({ request: { headers } });
 }
 
-// The app's pages only (see MOD_PATH) — not static files, API routes or the login pages.
+// The app's pages (see MOD_PATH) and the staff sign-in pages — not the shop, static files or API routes.
 export const config = {
-  matcher: ['/dashboard', '/inventory', '/products/:path*', '/orders/:path*', '/coupons', '/warranty', '/claims/:path*', '/chat/:path*', '/customers/:path*', '/sales', '/purchase/:path*', '/approvals', '/users', '/audit'],
+  matcher: ['/dashboard', '/inventory', '/products/:path*', '/orders/:path*', '/coupons', '/warranty', '/claims/:path*', '/chat/:path*', '/customers/:path*', '/sales', '/purchase/:path*', '/approvals', '/users', '/audit', '/login', '/forgot-password', '/reset-password'],
 };

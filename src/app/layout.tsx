@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import { cookies } from 'next/headers';
-import { config } from '@/lib/domain';
+import { pageArea, themeOf } from '@/server/theme';
 import { ToastProvider } from '@/components/toast';
 import './classical.css';
 import './globals.css';
@@ -8,8 +7,7 @@ import './globals.css';
 export const metadata: Metadata = { title: 'COREPICK · IT Products Store Management System', description: 'Storefront · Orders · Inventory · Procurement · After-sales' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const t = (await cookies()).get('erp_theme')?.value;
-  const theme = t === 'dark' || t === 'light' ? t : config.defaultTheme();
+  const theme = await themeOf(await pageArea());
   return (
     <html lang="th" data-theme={theme}>
       <head>

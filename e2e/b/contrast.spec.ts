@@ -70,10 +70,10 @@ for (const theme of ['light', 'dark'] as const) {
       n += rows.length;
       for (const r of rows) if (r.cr < (r.large ? 3 : 4.5)) bad.push(`${path} ${r.el} "${r.text}" ${r.cr}:1 (fg ${r.fg} on ${r.bg})`);
     };
-    await page.context().addCookies([{ name: 'erp_theme', value: theme, url: baseURL! }]);
+    await page.context().addCookies(['erp_theme', 'shop_theme'].map(name => ({ name, value: theme, url: baseURL! })));
     await check('/login');
     await loginAs(page, USERS.admin); // keeps the theme cookie: loginAs clears cookies, so set it again
-    await page.context().addCookies([{ name: 'erp_theme', value: theme, url: baseURL! }]);
+    await page.context().addCookies(['erp_theme', 'shop_theme'].map(name => ({ name, value: theme, url: baseURL! })));
     for (const path of PAGES) await check(path);
     expect(n).toBeGreaterThan(500);
     expect(bad).toEqual([]);
