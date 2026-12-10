@@ -2,7 +2,7 @@
 # Repo secrets: PROD_DATABASE_URL_UNPOOLED (direct connection string), BACKUP_PASSPHRASE.
 # Every dump is restored into a scratch Postgres and checked (scripts/verify-backup.sh) before it is kept,
 # so a backup that can't be restored or whose money/stock figures don't add up fails the run.
-# Restore: gpg -d erp-*.dump.gpg > erp.dump && pg_restore --clean --no-owner -d "$DATABASE_URL" erp.dump
+# Restore: gpg -d erp-*.dump.gpg > erp.dump && pg_restore --clean --if-exists --no-owner --no-acl -d "$DATABASE_URL" erp.dump
 name: db-backup
 on:
   schedule:
