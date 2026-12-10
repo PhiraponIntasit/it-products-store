@@ -1,0 +1,16 @@
+/* QR labels: one big code at a time on screen (a phone camera then reads only that one); the whole sheet when printed. */
+.viewer { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 28px 24px; background: #fff; color: #0f172a; border-radius: var(--radius-lg); }
+.qr { width: min(300px, 70vw); aspect-ratio: 1; }
+.qr svg { width: 100%; height: 100%; display: block; }
+.serial { font-weight: 700; font-size: 22px; letter-spacing: .02em; word-break: break-all; text-align: center; }
+.meta { font-size: 14px; color: #334155; text-align: center; }
+.nav { display: flex; align-items: center; gap: 12px; }
+.navBtn { width: 48px; height: 48px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 24px; line-height: 1; cursor: pointer; }
+.navBtn:hover { border-color: #2563eb; }
+.navBtn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.count { min-width: 64px; text-align: center; font-size: 15px; color: #334155; }
+.printOnly { display: none; }
+@media print {
+  .viewer { display: none !important; }
+  .printOnly { display: block !important; }
+}
