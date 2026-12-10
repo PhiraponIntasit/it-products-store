@@ -67,6 +67,7 @@ Project → Settings → Environment Variables (Production) — ดูราย�
      ```bash
      DATABASE_URL="<DATABASE_URL_UNPOOLED>" npm run db:seed
      ```
+     ตั้ง `BLOB_READ_WRITE_TOKEN` ไว้ตอน seed ด้วย ไม่อย่างนั้นรูปสินค้า โปสเตอร์ และโลโก้จะไปอยู่ใน `./storage/uploads` บนเครื่องที่รัน แล้วเว็บจริงขึ้นเป็นรูปเสีย — ถ้าลืม ให้ส่งรูปที่ค้างขึ้น Blob ด้วยชื่อเดิมจากเครื่องนั้น (ใส่ token ใน `.env.blob.local` แล้ว `npm run upload:photos`) ไม่ต้อง seed ใหม่
      seed ใช้กับฐานข้อมูลว่างเท่านั้น และวันที่ในข้อมูลตัวอย่างนับจากวันที่ seed — ถ้าอยากให้ SLA/กราฟ 7 วันดูสดตอนสอบ ให้สร้าง Neon branch ใหม่ (หรือ DB ใหม่) แล้ว migrate + seed ก่อนวันนำเสนอ 1–2 วัน
    - **สำหรับใช้งานจริง** — **ห้าม seed** ให้รัน bootstrap แทน จากเครื่องตัวเอง:
    ```bash
