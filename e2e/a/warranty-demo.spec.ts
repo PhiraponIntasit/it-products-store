@@ -16,7 +16,22 @@ test('demo serials: chips open the lookup, and the label sheet has one QR per se
   await expect(page.getByRole('region', { name: 'Serial CPU-R5-7600-SN9001' })).toContainText('มานี ใจดี');
 
   await page.getByRole('button', { name: 'ป้าย QR สำหรับสแกน' }).click();
+  // on screen: one big QR at a time, so a phone camera reads only that one
+  const viewer = page.getByRole('figure', { name: /^ป้าย QR / });
+  await expect(viewer).toHaveCount(1);
+  await expect(viewer.locator('svg')).toHaveCount(1);
+  await expect(viewer).toContainText(`1 / ${n}`);
+  const first = await viewer.getAttribute('aria-label');
+  await page.getByRole('button', { name: 'ป้ายถัดไป' }).click();
+  await expect(viewer).toContainText(`2 / ${n}`);
+  expect(await viewer.getAttribute('aria-label')).not.toBe(first);
+  await page.keyboard.press('ArrowLeft');
+  await expect(viewer).toHaveAttribute('aria-label', first!);
+  await page.getByRole('button', { name: 'ป้ายก่อนหน้า' }).click(); // wraps round to the last label
+  await expect(viewer).toContainText(`${n} / ${n}`);
+  // printing gives the whole sheet, which stays hidden on screen
   const sheet = page.locator('.print-sheet[aria-label="ป้าย Serial"]');
+  await expect(sheet).toBeHidden();
   await expect(sheet.locator('figure')).toHaveCount(n);
   await expect(sheet.locator('figure svg')).toHaveCount(n);
   await expect(sheet).toContainText('CPU-R5-7600-SN9001');
