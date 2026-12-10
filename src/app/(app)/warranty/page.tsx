@@ -3,20 +3,24 @@ import { db } from '@/server/db';
 import { requirePage } from '@/server/auth';
 import { lookupSerial } from '@/server/warranty';
 import { WarrantyActions, SerialSearch } from './view';
+import { demoSerials } from '@/server/warranty-demo';
+import { DemoSerials } from './demo';
 
 const ST: Record<string, [string, string]> = { in_stock: ['อยู่ในสต็อก', 'tag-neutral'], sold: ['ขายแล้ว', 'tag-accent'], claim: ['รับเคลม · รอส่งคืนผู้ขาย', 'tag-accent-2'], returned: ['ส่งคืนผู้ขายแล้ว', 'tag-outline'], scrapped: ['ตัดจำหน่ายแล้ว (ชำรุด/สูญหาย)', 'tag-outline'] };
 
 export default async function WarrantyPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   await requirePage('warranty');
   const q = ((await searchParams).q ?? '').trim().slice(0, 64);
-  const [info, pending] = await Promise.all([
+  const [info, pending, demo] = await Promise.all([
     q ? lookupSerial(q) : null,
     db.serialNumber.findMany({ where: { status: 'claim' }, orderBy: { serial: 'asc' }, include: { item: { select: { name: true } } } }),
+    demoSerials(),
   ]);
   return (
     <div className="anim-page stack-4">
       <p className="lead" style={{ maxWidth: '80ch' }}>สแกน Serial จากตัวสินค้าที่ลูกค้านำมาเคลม ระบบบอกว่าขายให้ใคร คำสั่งซื้อไหน และประกันเหลือถึงเมื่อไร (นับจากวันจัดส่ง) ถ้าอยู่ในประกัน เปลี่ยนเครื่องใหม่จากสต็อกได้ทันที เครื่องเดิมจะรอส่งคืนผู้ขาย</p>
       <SerialSearch q={q} />
+      {demo.length > 0 && <DemoSerials units={demo} />}
       {q && !info && <div className="empty" role="status">ไม่พบ Serial {q}</div>}
       {info && (
         <section className="card stack-4" aria-label={`Serial ${info.serial}`}>
