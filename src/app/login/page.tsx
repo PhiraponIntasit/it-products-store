@@ -1,9 +1,9 @@
 import { redirect } from 'next/navigation';
-import { cookies } from 'next/headers';
 import { db } from '@/server/db';
 import { getUser, nextPath } from '@/server/auth';
 import { config, ROLE_LABEL, type Role } from '@/lib/domain';
-import { ThemeToggle } from '@/components/theme-toggle';
+import { ThemeSync, ThemeToggle } from '@/components/theme-toggle';
+import { themeOf } from '@/server/theme';
 import { LoginForm, DemoAccounts } from './login-form';
 import { Logo } from '@/components/logo';
 
@@ -14,10 +14,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (me) redirect(nextPath(me, next));
   const showDemo = config.showDemo();
   const demo = showDemo ? await db.user.findMany({ where: { active: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { username: true, name: true, role: true } }) : [];
-  const t = (await cookies()).get('erp_theme')?.value;
+  const theme = await themeOf('staff');
   return (
     <>
-      <div className="theme-fab"><ThemeToggle initial={t === 'dark' || t === 'light' ? t : config.defaultTheme()} /></div>
+      <ThemeSync area="staff" initial={theme} />
+      <div className="theme-fab"><ThemeToggle initial={theme} /></div>
       <div className="login-wrap">
         <div className="login-grid">
           <div className="login-intro">
