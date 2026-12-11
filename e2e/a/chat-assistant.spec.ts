@@ -87,7 +87,7 @@ test('two questions it does not understand hand the chat to staff; then the assi
   // With a person on the chat, the assistant no longer answers.
   await panel(page).getByLabel('ข้อความ', { exact: true }).fill('ค่าส่งเท่าไหร่ครับ');
   await panel(page).getByRole('button', { name: 'ส่งข้อความ' }).click();
-  await expect(panel(page).locator('[data-role="customer"]', { hasText: 'ค่าส่งเท่าไหร่ครับ' })).toBeVisible();
+  await expect(panel(page).locator('[data-role="customer"]:not([data-pending])', { hasText: 'ค่าส่งเท่าไหร่ครับ' })).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(bot(page)).toHaveCount(2);
   await sk.context().close();

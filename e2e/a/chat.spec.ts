@@ -35,7 +35,8 @@ async function openChat(p: Page) {
 async function say(p: Page, text: string) {
   await panel(p).getByLabel('ข้อความ', { exact: true }).fill(text);
   await panel(p).getByRole('button', { name: 'ส่งข้อความ' }).click();
-  await expect(panel(p).locator('[data-role="customer"]', { hasText: text })).toBeVisible();
+  await expect(panel(p).locator('[data-role="customer"]', { hasText: text })).toBeVisible(); // shows at once…
+  await expect(panel(p).locator('[data-role="customer"]:not([data-pending])', { hasText: text })).toBeVisible(); // …saved once the server has it
 }
 
 test('visitor must sign in, comes back with the chat open; live replies both ways; staff close', async ({ page, browser }) => {
