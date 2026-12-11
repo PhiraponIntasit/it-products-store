@@ -20,3 +20,10 @@ export function linkParts(text: string): { text: string; href?: string }[] {
   if (at < text.length) out.push({ text: text.slice(at) });
   return out;
 }
+
+/** Shorten a long reply at a line break, so a link at the end is dropped whole rather than cut mid-way. */
+export function clip(text: string, max: number) {
+  if (text.length <= max) return text;
+  const cut = text.lastIndexOf('\n', max);
+  return (cut > max / 2 ? text.slice(0, cut) : text.slice(0, max)).trimEnd();
+}
