@@ -43,7 +43,8 @@ export function ChatWidget() {
       if (reset) { setMsgs(d.messages); last.current = d.messages.at(-1)?.id ?? 0; return; }
       if (d.messages.length) {
         last.current = d.messages[d.messages.length - 1].id;
-        setMsgs(m => [...m, ...d.messages.filter(x => !m.some(y => y.id === x.id))]);
+        // drop a just-sent message's temporary copy once the real one is here
+        setMsgs(m => [...m.filter(y => y.id > 0 || !d.messages.some(x => x.role === 'customer' && x.text === y.text)), ...d.messages.filter(x => !m.some(y => y.id === x.id))]);
         if (!openRef.current) setUnread(n => n + d.messages.filter(x => x.role !== 'customer').length);
       }
     } catch { /* offline for a moment — the next poll retries */ }
@@ -70,17 +71,26 @@ export function ChatWidget() {
     const u = new URL(location.href); u.searchParams.set('chat', '1');
     setBack(encodeURIComponent(u.pathname + u.search));
   }, [open]);
-  useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight }); }, [msgs.length, open]);
+  useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight }); }, [msgs.length, open, sending]);
 
+  // The message shows at once and the box clears; the server answers (the assistant may take a few seconds) behind a
+  // "typing" line. A temporary negative id marks it until the real message arrives with the next poll.
   const send = async (preset?: string) => {
     const t = (preset ?? text).trim();
     if (!t || sending) return;
+    const temp = -Date.now();
     setSending(true); setError('');
-    const r = await chatSend(t);
-    setSending(false);
-    if (!r.ok) { setError(r.error); return; }
     if (!preset) setText('');
+    setMsgs(m => [...m, { id: temp, role: 'customer', text: t, by: '', at: new Date().toISOString() }]);
+    const r = await chatSend(t).catch(() => ({ ok: false as const, error: 'ส่งไม่สำเร็จ กรุณาลองใหม่' }));
+    if (!r.ok) {
+      setMsgs(m => m.filter(x => x.id !== temp));
+      if (!preset) setText(cur => cur || t); // give the text back unless something new was typed meanwhile
+      setError(r.error); setSending(false); return;
+    }
     await poll();
+    setMsgs(m => m.filter(x => x.id !== temp));
+    setSending(false);
   };
   const askStaff = async () => {
     if (sending) return;
@@ -97,6 +107,7 @@ export function ChatWidget() {
   };
 
   const th = state?.thread;
+  const botAnswers = !th || th.status === 'bot' || th.status === 'closed';
   const status = state && !state.signedIn ? 'สำหรับสมาชิก' : !th || th.status === 'closed' || th.status === 'bot' ? 'ผู้ช่วยอัตโนมัติ · ตอบทันที' : th.status === 'open' ? `${th.staff || 'พนักงาน'} กำลังดูแลคุณ` : th.status === 'waiting' ? 'รอพนักงานตอบ…' : th.statusLabel;
 
   return (
@@ -129,7 +140,7 @@ export function ChatWidget() {
             {msgs.map(m => m.role === 'system'
               ? <p key={m.id} className={css.sys}>{m.text}</p>
               : (
-                <div key={m.id} className={`${css.row} ${m.role === 'customer' ? css.me : ''}`} data-role={m.role}>
+                <div key={m.id} className={`${css.row} ${m.role === 'customer' ? css.me : ''}`} data-role={m.role} data-pending={m.id < 0 || undefined}>
                   <div className={css.bubble}>
                     {m.role !== 'customer' && <span className={css.who}>{m.role === 'bot' ? 'ผู้ช่วยอัตโนมัติ' : m.by || 'พนักงาน'}</span>}
                     <span className={css.text}>{m.role === 'customer' ? m.text : linkParts(m.text).map((p, i) => p.href
@@ -139,6 +150,7 @@ export function ChatWidget() {
                   </div>
                 </div>
               ))}
+            {sending && botAnswers && <p className={css.typing} role="status">ผู้ช่วยกำลังพิมพ์<span aria-hidden>…</span></p>}
           </div>
 
           {state && !state.signedIn ? (
