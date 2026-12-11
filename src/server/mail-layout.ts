@@ -40,7 +40,7 @@ export function renderMail(m: Mail): { text: string; html: string } {
   for (const b of m.boxes ?? []) t.push(b.title, ...b.lines, '');
   if (m.button) t.push(`${m.button.text}: ${abs(m.button.href)}`, '');
   if (m.outro?.length) t.push(...m.outro, '');
-  t.push('—', `${SHOP.brand} · ${SHOP.name}`, SHOP.addr, `โทร ${SHOP.phone}`, '', `${FOOT_NOTE} ${SHOP.phone}`);
+  t.push('—', `${SHOP.brand} · ${SHOP.name}`, SHOP.addr, `เลขประจำตัวผู้เสียภาษี ${SHOP.taxId} · โทร ${SHOP.phone}`, '', `${FOOT_NOTE} ${SHOP.phone}`);
 
   // ── HTML ──
   const p = (s: string) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:${INK}">${esc(s)}</p>`;
