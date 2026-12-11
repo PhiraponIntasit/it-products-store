@@ -1,6 +1,6 @@
 # ต้นฉบับเล่มปริญญานิพนธ์ (branch นี้ไม่ merge เข้า main)
 
-ผลลัพธ์ล่าสุดอยู่ใน `output/`: `IT-Products-Store-Thesis_3.pdf` (118 หน้า), `.docx` และ `COREPICK-Test-Cases.xlsx` (135 กรณี)
+ผลลัพธ์ล่าสุดอยู่ใน `output/`: `IT-Products-Store-Thesis_4.pdf` (119 หน้า; `_3` 118 หน้าอยู่ในประวัติ git), `.docx` และ `COREPICK-Test-Cases.xlsx` (135 กรณี)
 
 ## โครงสร้าง
 | ไฟล์ | หน้าที่ |
@@ -47,5 +47,6 @@ node gen.js pages.json && soffice --headless --convert-to pdf thesis.docx && pyt
 แล้ว `cd thesis/tc && python3 build.py` (แก้ RUN_DATE / COMMIT และวันที่ใน export ท้ายไฟล์ก่อน) แล้วสร้างเล่มใหม่
 
 ## ข้อมูลที่ยังควรตรวจ
-- ตารางที่ 10 (หัวข้อ 2.5): สืบค้นผ่านเครื่องมือค้นหาเว็บ เพราะ session เดิมเปิดเว็บร้านโดยตรงไม่ได้ ช่อง "ไม่พบ" และหมายเหตุ ¹ ² ควรยืนยันจากหน้าเว็บร้านจริง
-- TC-PROD-01…04: ผลยืนยันโดยคณะผู้จัดทำบนระบบจริง (10–11 ธ.ค. 2569)
+- ตารางที่ 10 (หัวข้อ 2.5): คอลัมน์ JIB ตรวจจากหน้าเว็บไซต์ร้านโดยตรงแล้ว (11 ธ.ค. 2569) · Advice, iHAVECPU, BaNANA ตอบ HTTP 403 (Cloudflare "Sorry, you have been blocked") ทั้งจากเบราว์เซอร์ใน session และจากเครื่องมือ fetch จึงยังไม่ได้ยืนยัน ควรเปิดจากเครื่องของคณะผู้จัดทำแล้วแก้ช่อง "ไม่พบ" และหมายเหตุ ¹
+- เครื่องมือจัดสเปคของ JIB ต้องใช้ jQuery จาก cdnjs (proxy ของ session บล็อก) จึงตรวจผ่าน endpoint `pcsetspec/load_product/mainboard` ก่อน/หลัง `pcsetspec/set_product` (เลือก Ryzen 5 9600X → เหลือเมนบอร์ด AM5 64/64 รายการ)
+- TC-PROD-01 ตรวจซ้ำด้วย Playwright แบบอ่านอย่างเดียว (11 ธ.ค. 2569) · TC-PROD-02…04: ผลยืนยันโดยคณะผู้จัดทำบนระบบจริง (10–11 ธ.ค. 2569)

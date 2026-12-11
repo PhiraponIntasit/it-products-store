@@ -12,14 +12,18 @@
 !ref Ferraiolo, D. F., & Kuhn, D. R. (1992). Role-based access controls. In Proceedings of the 15th National Computer Security Conference (pp. 554–563).
 !ref GitHub. (2026). GitHub Actions documentation. สืบค้นเมื่อ 29 ตุลาคม 2569, จาก https://docs.github.com/actions
 !ref Google. (2026). Sign in with app passwords. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://support.google.com/accounts/answer/185833
-!ref Guimee. (2019). วิธีจ่ายเงินกับ JIB Online. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.guimee.com/adblog/408/
 !ref Heizer, J., Render, B., & Munson, C. (2020). Operations management: Sustainability and supply chain management (13th ed.). Pearson.
 !ref iHAVECPU. (2026). จัดสเปคคอม ประกอบคอม ทำคอมพิวเตอร์ประกอบตามงบประมาณที่คุณมี. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://ihavecpu.com/diy
 !ref Ishikawa, K. (1990). Introduction to quality control. 3A Corporation.
-!ref JIB Computer Group. (2026a). จัดสเปคคอม (PC Set Spec). สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.jib.co.th/web/pcsetspec/main/2341421
-!ref JIB Computer Group. (2026b). ค้นหาระยะเวลารับประกันสินค้าจาก Serial Number และตรวจสอบสถานะเคลม. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.jib.co.th/web/checkserial/warranty
+!ref JIB Computer Group. (2026a). จัดสเปคคอม (PC Set Spec). สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.jib.co.th/web/pcsetspec/main
+!ref JIB Computer Group. (2026b). ตรวจสอบประกันสินค้าจาก Serial Number. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.jib.co.th/web/checkserial/warranty
+!ref JIB Computer Group. (2026c). ตรวจสอบสถานะการเคลมสินค้า. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.jib.co.th/web/claim/claim_form
+!ref JIB Computer Group. (2026d). FAQ - รวมคำถามยอดฮิต. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.jib.co.th/web/howto/detail/3747/5
+!ref JIB Computer Group. (2026e). ขั้นตอนการแจ้งชำระเงิน. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.jib.co.th/web/howto/detail/21/5
+!ref JIB Computer Group. (2026f). เงื่อนไขการส่งฟรี 3 ชั่วโมง. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.jib.co.th/web/howto/detail/2553/5
+!ref JIB Computer Group. (2026g). ขั้นตอนการตรวจสอบสถานะสินค้า. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.jib.co.th/web/howto/detail/2549/5
+!ref JIB Computer Group. (2026h). ขั้นตอนการสั่งซื้อสินค้า. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.jib.co.th/web/howto/detail/11/5
 !ref Krawczyk, H., Bellare, M., & Canetti, R. (1997). HMAC: Keyed-hashing for message authentication (RFC 2104). Internet Engineering Task Force.
-!ref KTC. (2026). โปรโมชั่น JIB, JIB Online ผ่อน 0% กับบัตรเครดิต KTC. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.ktc.co.th/promotion/mobile-accessory/desktop-notebook/jib
 !ref Laudon, K. C., & Traver, C. G. (2021). E-commerce 2021–2022: Business, technology, society (17th ed.). Pearson.
 !ref Meta. (2026). React documentation. สืบค้นเมื่อ 29 ตุลาคม 2569, จาก https://react.dev
 !ref Microsoft. (2026). TypeScript documentation. สืบค้นเมื่อ 29 ตุลาคม 2569, จาก https://www.typescriptlang.org/docs/
