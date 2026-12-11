@@ -38,7 +38,7 @@ export function cardOf(i: CardRow) {
 }
 export type ProductCard = ReturnType<typeof cardOf>;
 
-function searchWhere(q: string): Prisma.InventoryItemWhereInput {
+export function searchWhere(q: string): Prisma.InventoryItemWhereInput {
   if (!q) return {};
   const words = q.split(' ').filter(Boolean).slice(0, 5);
   // every word must match the name, SKU or brand ("ryzen 7600" finds "AMD Ryzen 5 7600")

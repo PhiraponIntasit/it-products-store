@@ -3,7 +3,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { db, num } from './db';
-import { listProducts, readShopFilter } from './storefront';
+import { cardInclude, cardOf, searchWhere } from './storefront';
+import { available } from './stock-reserve';
 import { loadBuild, type Selection } from './pc-builder';
 import { ORDER_ST } from './orders';
 import { CLAIM_ST, OPEN_CLAIM } from './claims';
@@ -24,6 +25,11 @@ const MODEL = () => process.env.CHAT_MODEL || 'claude-opus-5-5';
 // Server-side refusal fallback exists on these models (not on Haiku); see the Claude API docs.
 const HAS_FALLBACK = /^claude-(opus-5-5|sonnet-5-5|fable-5)/;
 const HISTORY = 30;
+// Tool rounds per answer. A build recommendation needs a search (all parts in one call), a build check, maybe a second
+// search, then the answer; past this the customer gets the OUT_OF_ROUNDS reply instead of the rule-based fallback.
+const MAX_ROUNDS = 10;
+const CATS = ['cpu', 'mainboard', 'ram', 'vga', 'ssd', 'psu', 'case', 'cooler', 'monitor', 'peripheral', 'cable'] as const;
+const OUT_OF_ROUNDS = 'ขออภัยครับ คำถามนี้ต้องค้นหลายรายการจนตอบในครั้งเดียวไม่ทัน ลองใช้หน้าจัดสเปค /build ที่เช็กความเข้ากันให้ทุกชิ้น หรือถามทีละชิ้น เช่น "การ์ดจองบ 12,000" ก็ได้ครับ';
 
 let client: Anthropic | null = null;
 const api = () => (client ??= new Anthropic({ timeout: 25_000, maxRetries: 1 }));
@@ -47,6 +53,9 @@ Facts you may need:
 How to work:
 - Use the tools for anything about products, prices, stock, the customer's orders or claims, or whether parts fit together.
   Never guess a price, stock level, order status or compatibility. Prices include VAT.
+- Search several things in ONE search_products call (it takes a list). For a PC build on a budget: one call with one search
+  per part category (cpu, mainboard, ram, vga, ssd, psu, case, cooler) and a max_price for each, then check_pc_build with your
+  picks, then answer with the parts, the total and the build_link. Keep to about 4 tool calls in all.
 - When you mention a product, order or page, include its path (e.g. /p/vga-gb-4060) on its own so it becomes a link.
 - You can only read. You cannot cancel or change orders, change addresses, give refunds, approve claims, reserve stock
   or promise discounts. For those, for complaints, for anything you are unsure about, when the customer asks for a person,
@@ -60,9 +69,15 @@ function tools(ctx: Ctx) {
   return [
     betaZodTool({
       name: 'search_products',
-      description: 'Search products on sale by name, model, brand or SKU. Returns up to 6 matches with price (THB, VAT included), stock, key specs and link path.',
-      inputSchema: z.object({ query: z.string().min(1).max(60).describe('Product words, e.g. "RTX 4060", "Ryzen 5", "SSD 1TB"') }),
-      run: async ({ query }) => JSON.stringify(await searchProducts(query)),
+      description: 'Search products on sale. Takes up to 8 searches at once; each can filter by words, category and a maximum price. Returns for each search up to 5 in-stock matches (highest price within max_price first, otherwise newest) with price (THB, VAT included), stock, key specs and link path.',
+      inputSchema: z.object({
+        searches: z.array(z.object({
+          query: z.string().max(60).optional().describe('Product words, e.g. "RTX 4060", "Ryzen 5", "SSD 1TB"'),
+          category: z.enum(CATS).optional().describe('Limit to one category'),
+          max_price: z.number().positive().max(1_000_000).optional().describe('Highest price in THB'),
+        })).min(1).max(8),
+      }),
+      run: async ({ searches }) => JSON.stringify(await Promise.all(searches.map(searchProducts))),
     }),
     betaZodTool({
       name: 'get_my_orders',
@@ -103,7 +118,7 @@ export async function claudeReply(threadId: string, customerId: string): Promise
   const final = await api().beta.messages.toolRunner({
     model,
     max_tokens: 4000,
-    max_iterations: 6,
+    max_iterations: MAX_ROUNDS,
     output_config: { effort: 'low' }, // short chat answers; thinking stays adaptive
     cache_control: { type: 'ephemeral' },
     system: SYSTEM,
@@ -114,14 +129,19 @@ export async function claudeReply(threadId: string, customerId: string): Promise
   if (final.stop_reason === 'refusal') throw new Error(`declined: ${final.stop_details?.category ?? 'unknown'}`);
   const text = final.content.filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text').map(b => b.text).join('\n').trim();
   if (ctx.handoff) return { text: text || 'ขอส่งต่อให้พนักงานดูแลต่อนะครับ พนักงานจะตอบในหน้าต่างนี้', handoff: true };
+  if (!text && final.stop_reason === 'tool_use') { console.warn('claude assistant ran out of tool rounds'); return { text: OUT_OF_ROUNDS }; }
   if (!text) throw new Error(`no text (stop_reason ${final.stop_reason})`);
   return { text: text.slice(0, 2000) };
 }
 
 // ── Read-only data for the tools (all scoped to the signed-in customer where personal) ──
 
-async function searchProducts(query: string) {
-  const rows = (await listProducts(readShopFilter({ q: query }), undefined)).rows.slice(0, 6);
+async function searchProducts({ query = '', category, max_price }: { query?: string; category?: string; max_price?: number }) {
+  const items = await db.inventoryItem.findMany({
+    where: { active: true, ...searchWhere(query.trim().replace(/\s+/g, ' ').slice(0, 60)), ...(category ? { category: { slug: category } } : {}), ...(max_price ? { price: { lte: max_price } } : {}) },
+    include: cardInclude, orderBy: max_price ? [{ price: 'desc' }, { sku: 'asc' }] : [{ createdAt: 'desc' }, { sku: 'asc' }], take: 40,
+  });
+  const rows = items.filter(i => available(i) > 0).slice(0, 5).map(cardOf);
   const specs = await db.inventoryItem.findMany({ where: { sku: { in: rows.map(r => r.sku) } }, select: { sku: true, specs: true, category: { select: { slug: true } } } });
   return rows.map(r => {
     const s = specs.find(x => x.sku === r.sku);
