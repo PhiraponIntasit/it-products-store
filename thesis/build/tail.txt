@@ -1,0 +1,103 @@
+#! บรรณานุกรม
+!ref ACCESSTRADE. (n.d.). BaNANA it ส่วนลด และ โปรโมชั่น. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://accesstrade.in.th/banana-it-ส่วนลด-และ-โปรโมชั่น/
+!ref Advice. (2026a). จัดสเปคคอม (PC Spec). สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.advice.co.th/pc-spec
+!ref Advice. (2026b). ขั้นตอนการชำระเงิน และชำระเงินด้วย QR Payment. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.advice.co.th/services/payment-step
+!ref Advice. (2026c). Advice LINE Official Account: ตรวจสอบสถานะงานเคลม. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://page.line.me/xxh0838c
+!ref Anthropic. (2026). Claude API documentation. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://docs.claude.com
+!ref Anthropic. (2026a). Tool use with Claude. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview
+!ref BaNANA. (2026a). ชุดคอมพิวเตอร์ประกอบ E-QUIP และเงื่อนไขการจัดส่งสินค้า. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.bnn.in.th/th/p/computer-hardware-diy/diy-computer-set/comset-intel
+!ref BaNANA. (2026b). BaNANA Online [แอปพลิเคชันมือถือ]. App Store. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://apps.apple.com/ca/app/banana-online/id1609571295
+!ref Dennis, A., Wixom, B. H., & Roth, R. M. (2018). Systems analysis and design (7th ed.). Wiley.
+!ref EMVCo. (2020). EMV QR code specification for payment systems: Merchant-presented mode (Version 1.1). EMVCo.
+!ref Ferraiolo, D. F., & Kuhn, D. R. (1992). Role-based access controls. In Proceedings of the 15th National Computer Security Conference (pp. 554–563).
+!ref GitHub. (2026). GitHub Actions documentation. สืบค้นเมื่อ 29 ตุลาคม 2569, จาก https://docs.github.com/actions
+!ref Google. (2026). Sign in with app passwords. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://support.google.com/accounts/answer/185833
+!ref Guimee. (2019). วิธีจ่ายเงินกับ JIB Online. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.guimee.com/adblog/408/
+!ref Heizer, J., Render, B., & Munson, C. (2020). Operations management: Sustainability and supply chain management (13th ed.). Pearson.
+!ref iHAVECPU. (2026). จัดสเปคคอม ประกอบคอม ทำคอมพิวเตอร์ประกอบตามงบประมาณที่คุณมี. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://ihavecpu.com/diy
+!ref Ishikawa, K. (1990). Introduction to quality control. 3A Corporation.
+!ref JIB Computer Group. (2026a). จัดสเปคคอม (PC Set Spec). สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.jib.co.th/web/pcsetspec/main/2341421
+!ref JIB Computer Group. (2026b). ค้นหาระยะเวลารับประกันสินค้าจาก Serial Number และตรวจสอบสถานะเคลม. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.jib.co.th/web/checkserial/warranty
+!ref Krawczyk, H., Bellare, M., & Canetti, R. (1997). HMAC: Keyed-hashing for message authentication (RFC 2104). Internet Engineering Task Force.
+!ref KTC. (2026). โปรโมชั่น JIB, JIB Online ผ่อน 0% กับบัตรเครดิต KTC. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.ktc.co.th/promotion/mobile-accessory/desktop-notebook/jib
+!ref Laudon, K. C., & Traver, C. G. (2021). E-commerce 2021–2022: Business, technology, society (17th ed.). Pearson.
+!ref Meta. (2026). React documentation. สืบค้นเมื่อ 29 ตุลาคม 2569, จาก https://react.dev
+!ref Microsoft. (2026). TypeScript documentation. สืบค้นเมื่อ 29 ตุลาคม 2569, จาก https://www.typescriptlang.org/docs/
+!ref Microsoft. (2026a). Playwright documentation. สืบค้นเมื่อ 29 ตุลาคม 2569, จาก https://playwright.dev/docs/intro
+!ref Neon. (2026). Neon documentation. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://neon.tech/docs
+!ref Nodemailer. (2026). Nodemailer documentation. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://nodemailer.com
+!ref OpenJS Foundation. (2026). Node.js documentation. สืบค้นเมื่อ 29 ตุลาคม 2569, จาก https://nodejs.org/docs/latest/api/
+!ref OWASP Foundation. (2021). OWASP Top 10:2021. สืบค้นเมื่อ 29 ตุลาคม 2569, จาก https://owasp.org/Top10/
+!ref OWASP Foundation. (n.d.). Password storage cheat sheet. สืบค้นเมื่อ 29 ตุลาคม 2569, จาก https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+!ref Pressman, R. S., & Maxim, B. R. (2020). Software engineering: A practitioner's approach (9th ed.). McGraw-Hill Education.
+!ref Prisma Data. (2026). Prisma ORM documentation. สืบค้นเมื่อ 29 ตุลาคม 2569, จาก https://www.prisma.io/docs
+!ref Sandhu, R. S., Coyne, E. J., Feinstein, H. L., & Youman, C. E. (1996). Role-based access control models. IEEE Computer, 29(2), 38–47.
+!ref The PostgreSQL Global Development Group. (2026). PostgreSQL documentation. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.postgresql.org/docs/
+!ref Vercel. (2026a). Next.js documentation. สืบค้นเมื่อ 29 ตุลาคม 2569, จาก https://nextjs.org/docs
+!ref Vercel. (2026b). Vercel documentation. สืบค้นเมื่อ 29 ตุลาคม 2569, จาก https://vercel.com/docs
+#! ภาคผนวก|คู่มือการใช้งานโปรแกรม
+## ก. การติดตั้งโปรแกรมบนเครื่องคอมพิวเตอร์ (Windows)
+### ก.1 ติดตั้งโปรแกรมที่จำเป็น
+1. ติดตั้ง Node.js รุ่น 22 LTS จาก https://nodejs.org
+2. ติดตั้ง Git จาก https://git-scm.com
+3. ติดตั้ง PostgreSQL 17 จาก https://www.postgresql.org/download/windows/ โดยตั้งรหัสผ่านของผู้ใช้ postgres และใช้พอร์ต 5432
+### ก.2 สร้างฐานข้อมูล
+เปิดโปรแกรม SQL Shell (psql) กด Enter ผ่านช่อง Server, Database, Port และ Username แล้วใส่รหัสผ่านของผู้ใช้ postgres เมื่อขึ้น postgres=# ให้พิมพ์คำสั่งต่อไปนี้ทีละบรรทัด
+    CREATE USER erp WITH PASSWORD 'erp' CREATEDB;
+    CREATE DATABASE erp OWNER erp;
+### ก.3 ดาวน์โหลดและรันระบบ
+เปิด Command Prompt แล้วพิมพ์คำสั่งต่อไปนี้ตามลำดับ
+    git clone https://github.com/PhiraponIntasit/it-products-store.git
+    cd it-products-store
+    copy .env.example .env
+    npm install
+    npm run db:migrate
+    npm run db:seed
+    npm run dev
+เมื่อขึ้นข้อความ Ready ให้เปิดเว็บเบราว์เซอร์ไปที่ http://localhost:3000 เพื่อเข้าหน้าร้าน และ http://localhost:3000/login เพื่อเข้าระบบหลังร้าน บัญชีพนักงานตัวอย่าง ได้แก่ admin, manager, executive, wiphada (Store Keeper), itmanager (หัวหน้าช่าง), somchai และ pakorn (ช่างเทคนิค) และบัญชีลูกค้าตัวอย่างคือ customer@example.com รหัสผ่านทุกบัญชีคือ 1234 ครั้งต่อไปที่เปิดใช้ ให้รันเฉพาะคำสั่ง cd it-products-store และ npm run dev หลังดึงโค้ดใหม่ให้รัน npm install และ npm run db:migrate ก่อน
+### ก.4 ตั้งค่าเพิ่มเติม (ไม่บังคับ)
+ระบบทำงานได้โดยไม่ต้องตั้งค่าเพิ่ม ถ้าต้องการใช้ความสามารถต่อไปนี้ ให้เปิดไฟล์ .env ด้วย Notepad แล้วใส่ค่าตามรายการ (บนระบบจริงให้ใส่ที่ Vercel → Settings → Environment Variables และตั้งคีย์ลับเป็นแบบ Sensitive) แล้วเริ่มระบบใหม่
+- ส่งอีเมลจริง: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS (รหัสผ่านสำหรับแอปของ Gmail), MAIL_FROM และ APP_URL (ที่อยู่เว็บของระบบ ใช้สร้างลิงก์ในอีเมล) หากไม่ตั้ง อีเมลจะถูกเขียนลงโฟลเดอร์ outbox
+- ผู้ช่วย AI ในแชท: ANTHROPIC_API_KEY และ CHAT_MODEL (เช่น claude-haiku-5-5) หากไม่ตั้ง ระบบใช้ผู้ช่วยแบบกฎตายตัว
+- การชำระเงินและงานประจำวัน: PAYMENT_WEBHOOK_SECRET (คีย์ตรวจลายเซ็น webhook) และ CRON_SECRET (คีย์ของงานยกเลิกคำสั่งซื้อที่หมดเวลา) ควรเป็นข้อความสุ่มยาวอย่างน้อย 32 ตัวอักษร
+- โหมดสาธิต: SHOW_DEMO_ACCOUNTS=true แสดงบัญชีทดลอง Serial ตัวอย่าง และป้าย QR สำหรับการนำเสนอ
+## ข. การใช้งานตามบทบาท
+### ข.1 ลูกค้า — สมัครสมาชิก สั่งซื้อ และชำระเงิน
+1. กด "เข้าสู่ระบบ" → "สมัครสมาชิก" กรอกชื่อ อีเมล เบอร์โทร และรหัสผ่าน ระบบส่งอีเมลต้อนรับ (หากลืมรหัสผ่าน ให้กด "ลืมรหัสผ่าน?" กรอกอีเมล แล้วเปิดลิงก์ในอีเมลภายใน 30 นาที)
+2. ค้นหาสินค้าหรือเลือกหมวด แล้วกด "ใส่ตะกร้า" หรือ "ซื้อเลย" (หรือใช้เมนู "จัดสเปคคอม" แล้วกด "ใส่ตะกร้าทั้งชุด")
+3. กด "ตะกร้า" ตรวจรายการและจำนวน แล้วกด "สั่งซื้อและชำระเงิน"
+4. กรอกที่อยู่จัดส่ง ใส่โค้ดส่วนลด (ถ้ามี) แล้วกด "สั่งซื้อและชำระด้วย PromptPay"
+5. สแกน QR ด้วยแอปธนาคารภายใน 15 นาที เมื่อชำระสำเร็จ หน้าจอจะแจ้งผลเอง และระบบส่งใบเสร็จทางอีเมล
+6. ติดตามสถานะที่ "บัญชีของฉัน" → คำสั่งซื้อ ดาวน์โหลดใบเสร็จ และกด "ได้รับสินค้าแล้ว" เมื่อได้รับของ
+### ข.2 ลูกค้า — แจ้งเคลมสินค้าและแชทกับร้าน
+1. ไปที่ "บัญชีของฉัน" → การเคลม แล้วกด "แจ้งเคลมใหม่"
+2. เลือกเครื่องที่ต้องการเคลม กรอกอาการเสีย แนบรูป (ถ้ามี) แล้วกด "ส่งเรื่องเคลม"
+3. ส่งเครื่องมาที่ร้าน แล้วติดตามผลการตรวจและสถานะได้ในหน้าเดียวกันและทางอีเมล
+4. กดปุ่ม "แชทกับเรา" มุมขวาล่างเพื่อถามผู้ช่วยอัตโนมัติ เช่น "จัดสเปคเล่นเกมงบ 30,000" หรือกด "คุยกับพนักงาน" กด "จบการสนทนา" เมื่อคุยเสร็จ และกด "ประวัติ" เพื่ออ่านแชทเก่า
+### ข.3 Store Keeper — แพ็กและจัดส่ง
+1. เลือกเมนู "คำสั่งซื้อ & จัดส่ง" แท็บ "รอแพ็ก" เปิดคำสั่งซื้อแล้วกด "เริ่มแพ็ก"
+2. หยิบสินค้าตามตำแหน่งที่เก็บ แล้วสแกนหรือพิมพ์ Serial ให้ครบทุกชิ้น
+3. เลือกบริษัทขนส่ง ใส่เลขพัสดุ แล้วกด "ยืนยันจัดส่ง" ระบบแจ้งลูกค้าทางอีเมล
+### ข.4 Store Keeper — สินค้า คลัง และใบขอซื้อ
+1. เลือกเมนู "สินค้า & ราคาขาย" เพื่อเพิ่มหรือแก้ไขสินค้า ราคา รูป และสเปค
+2. หากมีสินค้าหลายรายการ กด "นำเข้า CSV" → "ดาวน์โหลดไฟล์ตัวอย่าง (.csv)" กรอกข้อมูลแล้วบันทึกเป็น CSV UTF-8 เลือกไฟล์ ตรวจผลทุกแถว แล้วกด "นำเข้า … รายการ"
+3. เลือกเมนู "คลังสินค้า" เพื่อดูสต็อก รับสินค้าเข้า ปรับยอด หรือตรวจนับ
+4. เมื่อมีแถบเตือนสินค้าต่ำกว่าจุดสั่งซื้อ ให้กด "สร้างใบขอซื้อ" เลือกผู้ขายและตรวจจำนวน แล้วกด "ส่งขออนุมัติ"
+5. เมื่อใบขอซื้อได้รับอนุมัติ ให้กด "ใบสั่งซื้อ PDF" เพื่อพิมพ์หรือบันทึกส่งผู้ขาย
+6. เมื่อสินค้ามาถึง ให้กด "รับเข้าคลัง" ระบบจะเพิ่มสต็อกให้อัตโนมัติ
+### ข.5 ช่างเทคนิค / หัวหน้าช่าง — ดำเนินการเคลม
+1. เลือกเมนู "เคลมสินค้า" เปิดเคลม เมื่อได้รับเครื่องให้กด "รับเครื่องแล้ว" และเลือกช่างผู้รับผิดชอบ
+2. บันทึกผลตรวจ แนบรูป และเลือกให้ลูกค้าเห็นหรือเป็นบันทึกภายใน
+3. สรุปผล: "ซ่อมแล้วคืนเครื่องเดิม" (ระบุอะไหล่ที่เบิกจากคลัง) "อนุมัติและเปลี่ยนเครื่อง" (ระบุ Serial เครื่องใหม่) หรือ "ไม่อนุมัติ" พร้อมเหตุผล
+4. เมนู "ตรวจประกัน & เปลี่ยนสินค้า" ใช้ตรวจ Serial โดยพิมพ์หรือกด "สแกน" (ในโหมดสาธิต กด Serial ตัวอย่างหรือ "ป้าย QR สำหรับสแกน" เพื่อทดลอง)
+### ข.6 Manager / Executive — โปรโมชั่น อนุมัติ และรายงาน
+1. เลือกเมนู "คูปอง & โปรโมชั่น" เพื่อสร้างคูปอง Flash Sale หรือแบนเนอร์ และตั้งเวลาเริ่มและสิ้นสุด
+2. เลือกเมนู "อนุมัติการสั่งซื้อ" ตรวจรายการและสต็อกคงเหลือ แล้วกด "อนุมัติ" หรือ "ไม่อนุมัติ" (ต้องระบุเหตุผล) ใบที่ยอดรวม VAT เกิน ฿50,000 จะถูกส่งต่อให้ Executive อนุมัติขั้นสุดท้าย
+3. เลือกเมนู "แดชบอร์ดภาพรวม" และ "รายงานยอดขาย" เพื่อดูตัวชี้วัดหรือ Export CSV และเมนู "Audit Log" เพื่อตรวจสอบการใช้งาน
+### ข.7 Admin — จัดการผู้ใช้และสิทธิ์
+1. เลือกเมนู "บัญชีผู้ใช้ & สิทธิ์" แล้วกด "+ สร้างบัญชีผู้ใช้" กรอกชื่อผู้ใช้ ชื่อที่แสดง บทบาท ข้อมูลติดต่อ และรหัสผ่านเริ่มต้น
+2. กด "กำหนดสิทธิ์" เพื่อเปลี่ยนบทบาท เลือกเมนูที่เข้าถึงได้ แก้ไขข้อมูลติดต่อ หรือรีเซ็ตรหัสผ่าน แล้วกด "บันทึกสิทธิ์"
+3. กด "ระงับ" เพื่อระงับบัญชี ผู้ใช้จะออกจากระบบทุกเครื่องทันที
+## ค. กรณีทดสอบและข้อมูลทดสอบ (Data Test)
+กรณีทดสอบทั้งหมดของระบบแสดงดัง{tbl:tclist} ผลมาจากการทดสอบวันที่ {RUN_DATE} (P = Positive, N = Negative · ช่องผลระบุวิธีทดสอบ: อัตโนมัติ = ชุดเทสต์ Playwright, สคริปต์ = สคริปต์ร่วมกับ Claude API จำลอง, ระบบจริง = ทดสอบบนระบบที่ติดตั้งจริงหรือผลจาก GitHub Actions) ไฟล์ Excel ฉบับเต็มที่มีเงื่อนไขก่อนทดสอบ ขั้นตอนการทดสอบ และชื่อเทสต์อัตโนมัติหรือหลักฐานที่ใช้ตรวจแต่ละกรณี แนบไว้กับเล่มนี้
+!tclist tclist|กรณีทดสอบและข้อมูลทดสอบของระบบ
