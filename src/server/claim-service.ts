@@ -3,7 +3,8 @@ import type { User } from '@prisma/client';
 import { db } from './db';
 import { Fail, int, str } from './act';
 import { audit } from './auth';
-import { appUrl, sendMail } from './mail';
+import { sendMail } from './mail';
+import { renderMail } from './mail-layout';
 import { available, take } from './stock-reserve';
 import { dropPhotos, type SavedPhoto } from './photos';
 import { fmtDT } from '@/lib/domain';
@@ -101,11 +102,14 @@ export async function repairClaim(me: Staff, id: string, partsIn: Record<string,
     return { c, used };
   });
   const { c, used } = done;
-  const text = [
-    `เรียนคุณ${c.customer.name}`, '', `ร้านซ่อม ${c.unit.item.name} (Serial ${c.serial}) เสร็จแล้ว และจะส่งเครื่องเดิมคืนให้`,
-    `รายละเอียด: ${note}`, ...(used.length ? [`อะไหล่ที่เปลี่ยน: ${used.join(', ')}`] : []), '', 'ประกันของเครื่องยังนับต่อตามเดิม', `ดูรายละเอียดได้ที่ ${appUrl()}/account/claims`,
-  ].join('\n');
-  const html = `<div style="font-family:sans-serif;white-space:pre-line">${text.replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]!)}</div>`;
+  const { text, html } = renderMail({
+    title: 'แจ้งผลการเคลม: ซ่อมเสร็จแล้ว', greeting: `เรียน คุณ${c.customer.name}`,
+    intro: [`ร้านได้ซ่อม ${c.unit.item.name} ของท่านเสร็จเรียบร้อยแล้ว และจะส่งเครื่องเดิมคืนให้ท่าน`],
+    facts: [['เลขที่เคลม', id], ['สินค้า', c.unit.item.name], ['Serial', c.serial], ...(used.length ? [['อะไหล่ที่เปลี่ยน', used.join(', ')] as [string, string]] : [])],
+    boxes: [{ title: 'รายละเอียดการซ่อม', lines: [note] }],
+    button: { text: 'ติดตามสถานะการเคลม', href: '/account/claims' },
+    outro: ['ระยะประกันของเครื่องยังนับต่อตามเดิม'],
+  });
   await sendMail(c.customer.email, `ผลการเคลม ${id}: ซ่อมเสร็จแล้ว`, text, html).catch(e => console.error('claim mail failed', e));
   return used;
 }

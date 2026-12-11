@@ -6,7 +6,8 @@ import { db } from '../db';
 import { createCustomerSession, destroyCustomerSession } from '../customer-session';
 import { mergeGuestCart } from '../cart';
 import { passwordProblem } from '@/lib/password';
-import { appUrl, sendMail } from '../mail';
+import { sendMail } from '../mail';
+import { renderMail } from '../mail-layout';
 import { SHOP } from '@/lib/shop';
 import { bahtS } from '@/lib/domain';
 
@@ -64,23 +65,24 @@ const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt
 /** Welcome email; mentions the new-customer code only while it is live. A failure is logged, never shown. */
 async function welcomeMail(to: string, name: string) {
   try {
-    const base = appUrl() ?? '', now = new Date();
+    const now = new Date();
     const c = await db.coupon.findUnique({ where: { code: NEW_CUSTOMER_CODE } });
     const live = c && c.active && c.startsAt <= now && c.endsAt > now && (c.usageLimit == null || c.used < c.usageLimit);
     const offer = live
       ? `ส่วนลดลูกค้าใหม่: ใส่โค้ด ${c.code} ตอนชำระเงิน ลด ${c.kind === 'percent' ? `${Number(c.value)}%` : bahtS(Number(c.value))}${c.maxDiscount != null ? ` (สูงสุด ${bahtS(Number(c.maxDiscount))})` : ''}${Number(c.minSpend) > 0 ? ` เมื่อซื้อครบ ${bahtS(Number(c.minSpend))}` : ''}${c.oncePerCustomer ? ' ใช้ได้ครั้งเดียว' : ''}`
       : '';
-    const links: [string, string][] = [['เลือกซื้อสินค้า', '/shop'], ['จัดสเปคคอม (เช็กความเข้ากันให้ทุกชิ้น)', '/build'], ['บัญชีของฉัน · คำสั่งซื้อและเคลม', '/account']];
-    await sendMail(to, `ยินดีต้อนรับสู่ ${SHOP.brand}`,
-      [`สวัสดีคุณ ${name}`, '', `ขอบคุณที่สมัครสมาชิก ${SHOP.brand} บัญชีของคุณคือ ${to}`, ...(offer ? ['', offer] : []), '',
-        ...links.map(([t, h]) => `• ${t}: ${base}${h}`), '',
-        'ทุกคำสั่งซื้อติดตามสถานะและแจ้งเคลมออนไลน์ได้ในบัญชีของคุณ มีคำถามกด "แชทกับเรา" มุมขวาล่างของเว็บได้เลย', '',
-        `${SHOP.name} · โทร ${SHOP.phone}`].join('\n'),
-      `<p>สวัสดีคุณ ${esc(name)}</p><p>ขอบคุณที่สมัครสมาชิก <b>${esc(SHOP.brand)}</b> บัญชีของคุณคือ ${esc(to)}</p>
-       ${offer ? `<p style="padding:10px 14px;border:1px dashed #2563eb;border-radius:8px">${esc(offer)}</p>` : ''}
-       <ul>${links.map(([t, h]) => `<li><a href="${base}${h}">${esc(t)}</a></li>`).join('')}</ul>
-       <p>ทุกคำสั่งซื้อติดตามสถานะและแจ้งเคลมออนไลน์ได้ในบัญชีของคุณ มีคำถามกด "แชทกับเรา" มุมขวาล่างของเว็บได้เลย</p>
-       <p style="color:#666">${esc(SHOP.name)} · โทร ${esc(SHOP.phone)}</p>`);
+    const { text, html } = renderMail({
+      title: `ยินดีต้อนรับสู่ ${SHOP.brand}`, greeting: `สวัสดีคุณ ${name}`,
+      intro: [`ขอบคุณที่สมัครสมาชิกกับ ${SHOP.brand} บัญชีของท่านพร้อมใช้งานแล้ว`],
+      facts: [['อีเมลที่ใช้เข้าสู่ระบบ', to]],
+      boxes: [
+        ...(offer ? [{ title: 'สิทธิพิเศษสำหรับลูกค้าใหม่', lines: [offer] }] : []),
+        { title: 'สิ่งที่ทำได้ในบัญชีของท่าน', lines: ['• เลือกซื้อสินค้าและจัดสเปคคอม (ระบบเช็กความเข้ากันให้ทุกชิ้น)', '• ติดตามสถานะคำสั่งซื้อและเลขพัสดุ', '• แจ้งเคลมประกันออนไลน์และติดตามผล'] },
+      ],
+      button: { text: 'เริ่มเลือกซื้อสินค้า', href: '/shop' },
+      outro: ['หากมีคำถาม กดปุ่ม "แชทกับเรา" มุมขวาล่างของเว็บไซต์ได้ตลอดเวลา'],
+    });
+    await sendMail(to, `ยินดีต้อนรับสู่ ${SHOP.brand}`, text, html);
   } catch (e) {
     console.error('welcome email failed', e);
   }
