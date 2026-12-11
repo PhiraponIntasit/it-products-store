@@ -1,19 +1,32 @@
 #! บรรณานุกรม
-!ref ACCESSTRADE. (n.d.). BaNANA it ส่วนลด และ โปรโมชั่น. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://accesstrade.in.th/banana-it-ส่วนลด-และ-โปรโมชั่น/
 !ref Advice. (2026a). จัดสเปคคอม (PC Spec). สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.advice.co.th/pc-spec
-!ref Advice. (2026b). ขั้นตอนการชำระเงิน และชำระเงินด้วย QR Payment. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.advice.co.th/services/payment-step
-!ref Advice. (2026c). Advice LINE Official Account: ตรวจสอบสถานะงานเคลม. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://page.line.me/xxh0838c
+!ref Advice. (2026b). ช่องทางการชำระเงิน. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.advice.co.th/services/payment
+!ref Advice. (2026c). เช็คสถานะการจัดส่ง. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.advice.co.th/services/check-tracking
+!ref Advice. (2026d). ตรวจสอบการรับประกันสินค้า. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.advice.co.th/services/checkwarranty
+!ref Advice. (2026e). ตรวจสอบสถานะงานเคลม. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.advice.co.th/services/checkclaim
+!ref Advice. (2026f). แจ้งเคลมสินค้าออนไลน์. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.advice.co.th/services/requestclaim/request
+!ref Advice. (2026g). ติดต่อเรา. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.advice.co.th/contactus
+!ref Advice. (2026h). Easy E-Receipt. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.advice.co.th/article/Easy-E-Receipt
+!ref Advice. (2026i). บริการจัดส่งด่วน. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.advice.co.th/services/shipping-fast3
 !ref Anthropic. (2026). Claude API documentation. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://docs.claude.com
 !ref Anthropic. (2026a). Tool use with Claude. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview
-!ref BaNANA. (2026a). ชุดคอมพิวเตอร์ประกอบ E-QUIP และเงื่อนไขการจัดส่งสินค้า. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.bnn.in.th/th/p/computer-hardware-diy/diy-computer-set/comset-intel
-!ref BaNANA. (2026b). BaNANA Online [แอปพลิเคชันมือถือ]. App Store. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://apps.apple.com/ca/app/banana-online/id1609571295
+!ref BaNANA. (2026a). จัดสเปคคอม E-QUIP. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.bnn.in.th/th/equip/
+!ref BaNANA. (2026b). ตรวจสอบสถานะงานซ่อม / เคลม. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://instore.bnn.in.th/servicecom7/status/
+!ref BaNANA. (2026c). วิธีการส่งเคลมสินค้า. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://instore.bnn.in.th/servicecom7/howtoclaim/
+!ref BaNANA. (2026d). รู้หรือยัง BaNANA มี AI ช่วยช้อปแล้ว [โพสต์ Facebook]. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.facebook.com/Bananaitshop/posts/1623528613145585/
+!ref BaNANA. (2026e). ช้อปสินค้าทุกครั้งที่ BaNANA และ bnn.in.th อย่าลืมขอ e-Tax [โพสต์ Facebook]. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.facebook.com/Bananaitshop/posts/1038569704974815/
+!ref BaNANA. (2026f). ส่งด่วนใน 3 ชม. ช้อปกับ BaNANA Online [โพสต์ Facebook]. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.facebook.com/Bananaitshop/posts/1542462714585509/
+!ref BaNANA. (2026g). เช็คสินค้าออนไลน์ ที่ BaNANA Online. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://blog.bnn.in.th/how-to-check-product-banana-online/
 !ref Dennis, A., Wixom, B. H., & Roth, R. M. (2018). Systems analysis and design (7th ed.). Wiley.
 !ref EMVCo. (2020). EMV QR code specification for payment systems: Merchant-presented mode (Version 1.1). EMVCo.
 !ref Ferraiolo, D. F., & Kuhn, D. R. (1992). Role-based access controls. In Proceedings of the 15th National Computer Security Conference (pp. 554–563).
 !ref GitHub. (2026). GitHub Actions documentation. สืบค้นเมื่อ 29 ตุลาคม 2569, จาก https://docs.github.com/actions
 !ref Google. (2026). Sign in with app passwords. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://support.google.com/accounts/answer/185833
 !ref Heizer, J., Render, B., & Munson, C. (2020). Operations management: Sustainability and supply chain management (13th ed.). Pearson.
-!ref iHAVECPU. (2026). จัดสเปคคอม ประกอบคอม ทำคอมพิวเตอร์ประกอบตามงบประมาณที่คุณมี. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://ihavecpu.com/diy
+!ref iHAVECPU. (2026a). จัดสเปคคอม ประกอบคอม ทำคอมพิวเตอร์ประกอบตามงบประมาณที่คุณมี. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://ihavecpu.com/diy
+!ref iHAVECPU. (2026b). ตรวจสอบการรับประกันสินค้า (ระบบ Admeta). สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://admeta.me/track/warranty
+!ref iHAVECPU. (2026c). นโยบายการคืนสินค้าและการเคลม. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://ihavecpu.com/terms/returns
+!ref iHAVECPU. (2026d). บทความเรื่องใบกำกับภาษีอิเล็กทรอนิกส์. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://ihavecpu.com/blog/1486
 !ref Ishikawa, K. (1990). Introduction to quality control. 3A Corporation.
 !ref JIB Computer Group. (2026a). จัดสเปคคอม (PC Set Spec). สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.jib.co.th/web/pcsetspec/main
 !ref JIB Computer Group. (2026b). ตรวจสอบประกันสินค้าจาก Serial Number. สืบค้นเมื่อ 11 ธันวาคม 2569, จาก https://www.jib.co.th/web/checkserial/warranty
