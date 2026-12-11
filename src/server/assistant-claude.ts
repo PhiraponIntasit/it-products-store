@@ -9,6 +9,7 @@ import { loadBuild, type Selection } from './pc-builder';
 import { ORDER_ST } from './orders';
 import { CLAIM_ST, OPEN_CLAIM } from './claims';
 import type { AssistantReply } from './assistant';
+import { clip } from '@/lib/chat';
 import { isSlot, SLOT_LABEL } from '@/lib/compat';
 import { specFieldsFor, specText, type Specs } from '@/lib/specs';
 import { FREE_SHIPPING_MIN, UPCOUNTRY_FEE, METRO } from '@/lib/shipping';
@@ -28,6 +29,7 @@ const HISTORY = 30;
 // Tool rounds per answer. A build recommendation needs a search (all parts in one call), a build check, maybe a second
 // search, then the answer; past this the customer gets the OUT_OF_ROUNDS reply instead of the rule-based fallback.
 const MAX_ROUNDS = 10;
+const REPLY_MAX = 3000; // characters shown for one reply (a Thai build list with links runs past 2,000)
 const CATS = ['cpu', 'mainboard', 'ram', 'vga', 'ssd', 'psu', 'case', 'cooler', 'monitor', 'peripheral', 'cable'] as const;
 const OUT_OF_ROUNDS = 'ขออภัยครับ คำถามนี้ต้องค้นหลายรายการจนตอบในครั้งเดียวไม่ทัน ลองใช้หน้าจัดสเปค /build ที่เช็กความเข้ากันให้ทุกชิ้น หรือถามทีละชิ้น เช่น "การ์ดจองบ 12,000" ก็ได้ครับ';
 
@@ -38,7 +40,8 @@ const SYSTEM = `You are the customer-service assistant in the chat window of ${S
 peripherals (CPUs, graphics cards, mainboards, RAM, SSDs, power supplies, cases, coolers, monitors, accessories).
 The person writing to you is a signed-in customer.
 
-Reply in Thai, politely and briefly (at most about 6 short lines), the way a friendly shop assistant writes in chat.
+Reply in Thai, politely and briefly (at most about 6 short lines; a PC build may take one short line per part), the way
+a friendly shop assistant writes in chat.
 Use plain text: no Markdown headings, tables or bold. Bullet lines starting with "• " are fine.
 
 Facts you may need:
@@ -55,7 +58,11 @@ How to work:
   Never guess a price, stock level, order status or compatibility. Prices include VAT.
 - Search several things in ONE search_products call (it takes a list). For a PC build on a budget: one call with one search
   per part category (cpu, mainboard, ram, vga, ssd, psu, case, cooler) and a max_price for each, then check_pc_build with your
-  picks, then answer with the parts, the total and the build_link. Keep to about 4 tool calls in all.
+  picks, then answer with the parts ("• name — price", one line each), the total and the build_link.
+  Keep to about 4 tool calls in all. Copy build_link exactly as the tool returned it, on a line of its own.
+- You cannot put items in the cart or place an order. When the customer asks you to, say so in one line and show how:
+  the build_link opens the PC builder with the set chosen, where the button adds the whole set to the cart; a product
+  link (/p/...) has an "ใส่ตะกร้า" button. Give the link again (the latest build_link if you made one).
 - When you mention a product, order or page, include its path (e.g. /p/vga-gb-4060) on its own so it becomes a link.
 - You can only read. You cannot cancel or change orders, change addresses, give refunds, approve claims, reserve stock
   or promise discounts. For those, for complaints, for anything you are unsure about, when the customer asks for a person,
@@ -131,7 +138,7 @@ export async function claudeReply(threadId: string, customerId: string): Promise
   if (ctx.handoff) return { text: text || 'ขอส่งต่อให้พนักงานดูแลต่อนะครับ พนักงานจะตอบในหน้าต่างนี้', handoff: true };
   if (!text && final.stop_reason === 'tool_use') { console.warn('claude assistant ran out of tool rounds'); return { text: OUT_OF_ROUNDS }; }
   if (!text) throw new Error(`no text (stop_reason ${final.stop_reason})`);
-  return { text: text.slice(0, 2000) };
+  return { text: clip(text, REPLY_MAX) };
 }
 
 // ── Read-only data for the tools (all scoped to the signed-in customer where personal) ──
