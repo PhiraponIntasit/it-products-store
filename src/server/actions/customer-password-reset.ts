@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { after } from 'next/server';
 import { db } from '../db';
 import { appUrl, sendMail } from '../mail';
+import { renderMail } from '../mail-layout';
 import { sha256 } from '../password-reset';
 import { findValidCustomerReset } from '../customer-password-reset';
 import { passwordProblem } from '@/lib/password';
@@ -42,11 +43,14 @@ export async function requestCustomerReset(_prev: { msg: string; error: string }
   // Sent after the response, so a real account takes as long to answer as an unknown one.
   after(async () => {
     try {
-      await sendMail(to, `ตั้งรหัสผ่านใหม่ · ${SHOP.brand}`,
-        `สวัสดีคุณ ${name}\n\nมีคำขอตั้งรหัสผ่านใหม่สำหรับบัญชี ${to} ที่ ${SHOP.brand}\nเปิดลิงก์นี้ภายใน ${TTL_MIN} นาทีเพื่อตั้งรหัสผ่านใหม่ (ใช้ได้ครั้งเดียว):\n\n${link}\n\nถ้าคุณไม่ได้ขอ ไม่ต้องทำอะไร รหัสผ่านเดิมยังใช้ได้ตามปกติ`,
-        `<p>สวัสดีคุณ ${esc(name)}</p><p>มีคำขอตั้งรหัสผ่านใหม่สำหรับบัญชี <b>${esc(to)}</b> ที่ ${esc(SHOP.brand)}</p>
-         <p><a href="${link}">ตั้งรหัสผ่านใหม่</a> — ลิงก์ใช้ได้ภายใน ${TTL_MIN} นาที และใช้ได้ครั้งเดียว</p>
-         <p style="color:#666">ถ้าคุณไม่ได้ขอ ไม่ต้องทำอะไร รหัสผ่านเดิมยังใช้ได้ตามปกติ</p>`);
+      const { text, html } = renderMail({
+        title: 'คำขอตั้งรหัสผ่านใหม่', greeting: `เรียน คุณ${name}`,
+        intro: [`ระบบได้รับคำขอตั้งรหัสผ่านใหม่สำหรับบัญชี ${to} ที่ ${SHOP.brand} กดปุ่มด้านล่างเพื่อตั้งรหัสผ่านใหม่`],
+        facts: [['บัญชี', to], ['ลิงก์ใช้ได้ภายใน', `${TTL_MIN} นาที (ใช้ได้ครั้งเดียว)`]],
+        button: { text: 'ตั้งรหัสผ่านใหม่', href: link },
+        outro: ['หากท่านไม่ได้เป็นผู้ขอ ไม่ต้องดำเนินการใด ๆ รหัสผ่านเดิมยังใช้งานได้ตามปกติ'],
+      });
+      await sendMail(to, `ตั้งรหัสผ่านใหม่ · ${SHOP.brand}`, text, html);
     } catch (e) {
       console.error('customer password reset email failed', e);
     }

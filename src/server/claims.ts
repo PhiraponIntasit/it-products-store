@@ -3,7 +3,8 @@ import type { Customer, Prisma, User } from '@prisma/client';
 import { db, nextSeq } from './db';
 import { Fail, str } from './act';
 import { audit } from './auth';
-import { appUrl, sendMail } from './mail';
+import { sendMail } from './mail';
+import { renderMail, type Mail } from './mail-layout';
 import { lookupSerial, replaceUnit } from './warranty';
 import { CLAIM_SLA_DAYS } from './claim-service';
 import { pageOf } from '@/lib/paging';
@@ -83,13 +84,14 @@ export async function submitClaim(me: Customer, serialIn: string, problemIn: str
     await customerAudit(tx, me, 'ลูกค้าแจ้งเคลม', serial, `${id} · ${unit.name} · คำสั่งซื้อ ${unit.orderId} · ${problem.slice(0, 200)}`);
     return id;
   });
-  await mailSafe(me.email, `รับเรื่องเคลม ${id} แล้ว`, [
-    `เรียนคุณ${me.name}`, '',
-    `ร้านได้รับแจ้งเคลม ${unit.name} (Serial ${serial}) แล้ว`,
-    'กรุณาส่งสินค้าพร้อมอุปกรณ์ที่มากับกล่องมาที่ร้าน และเขียนเลขที่เคลมไว้หน้ากล่อง',
-    `${SHOP.name} ${SHOP.addr} โทร ${SHOP.phone}`, '',
-    `ติดตามสถานะได้ที่ ${appUrl()}/account/claims`,
-  ].join('\n'));
+  await mailSafe(me.email, `รับเรื่องเคลม ${id} แล้ว`, {
+    title: 'ยืนยันการรับเรื่องเคลมสินค้า', greeting: `เรียน คุณ${me.name}`,
+    intro: ['ร้านได้รับแจ้งเคลมสินค้าของท่านเรียบร้อยแล้ว รายละเอียดดังนี้'],
+    facts: [['เลขที่เคลม', id], ['สินค้า', unit.name], ['Serial', serial], ['คำสั่งซื้อ', unit.orderId]],
+    boxes: [{ title: 'ขั้นตอนถัดไป: ส่งสินค้ามาที่ร้าน', lines: ['กรุณาส่งสินค้าพร้อมอุปกรณ์ที่มากับกล่อง และเขียนเลขที่เคลมไว้หน้ากล่อง', `${SHOP.name} ${SHOP.addr}`, `โทร ${SHOP.phone}`] }],
+    button: { text: 'ติดตามสถานะการเคลม', href: '/account/claims' },
+    outro: ['ร้านจะแจ้งความคืบหน้าทางอีเมลเมื่อได้รับสินค้า'],
+  });
   return id;
 }
 
@@ -167,16 +169,27 @@ async function moveClaim(me: Staff, id: string, from: string[], data: Prisma.Cla
 
 export async function receiveClaim(me: Staff, id: string) {
   const c = await moveClaim(me, id, ['submitted'], { status: 'received', receivedAt: new Date() }, 'รับเครื่องเคลม', '');
-  await mailSafe(c.customer.email, `ร้านได้รับสินค้าเคลม ${id} แล้ว`,
-    [`เรียนคุณ${c.customer.name}`, '', `ร้านได้รับ ${c.unit.item.name} (Serial ${c.serial}) แล้ว กำลังตรวจสอบอาการ`, 'จะแจ้งผลทางอีเมลอีกครั้ง', '', `ติดตามสถานะได้ที่ ${appUrl()}/account/claims`].join('\n'));
+  await mailSafe(c.customer.email, `ร้านได้รับสินค้าเคลม ${id} แล้ว`, {
+    title: 'แจ้งการรับสินค้าเคลม', greeting: `เรียน คุณ${c.customer.name}`,
+    intro: ['ร้านได้รับสินค้าเคลมของท่านแล้ว และอยู่ระหว่างตรวจสอบอาการ'],
+    facts: [['เลขที่เคลม', id], ['สินค้า', c.unit.item.name], ['Serial', c.serial]],
+    button: { text: 'ติดตามสถานะการเคลม', href: '/account/claims' },
+    outro: ['ร้านจะแจ้งผลการตรวจสอบทางอีเมลอีกครั้ง'],
+  });
 }
 
 export async function rejectClaim(me: Staff, id: string, reasonIn: string) {
   const reason = str(reasonIn).slice(0, 500);
   if (reason.length < 5) throw new Fail('กรุณาระบุเหตุผลที่ไม่อนุมัติให้ลูกค้าทราบ');
   const c = await moveClaim(me, id, OPEN_CLAIM, { status: 'rejected', staffNote: reason, closedAt: new Date() }, 'ไม่อนุมัติเคลม', reason);
-  await mailSafe(c.customer.email, `ผลการเคลม ${id}: ไม่อนุมัติ`,
-    [`เรียนคุณ${c.customer.name}`, '', `ร้านตรวจสอบ ${c.unit.item.name} (Serial ${c.serial}) แล้ว ไม่สามารถเปลี่ยนเครื่องได้`, `เหตุผล: ${reason}`, '', `สอบถามเพิ่มเติม โทร ${SHOP.phone}`].join('\n'));
+  await mailSafe(c.customer.email, `ผลการเคลม ${id}: ไม่อนุมัติ`, {
+    title: 'แจ้งผลการพิจารณาเคลม', greeting: `เรียน คุณ${c.customer.name}`,
+    intro: ['ร้านได้ตรวจสอบสินค้าของท่านแล้ว และไม่สามารถเปลี่ยนเครื่องให้ได้ตามเงื่อนไขการรับประกัน'],
+    facts: [['เลขที่เคลม', id], ['สินค้า', c.unit.item.name], ['Serial', c.serial], ['ผลการพิจารณา', 'ไม่อนุมัติ']],
+    boxes: [{ title: 'เหตุผล', lines: [reason] }],
+    button: { text: 'ติดตามสถานะการเคลม', href: '/account/claims' },
+    outro: [`หากมีข้อสงสัย กรุณาติดต่อร้าน โทร ${SHOP.phone}`],
+  });
 }
 
 /** Approve: swap the unit through B's replaceUnit (stock, serial statuses and its own audit row), then close the claim. */
@@ -194,13 +207,18 @@ export async function approveClaim(me: Staff, id: string, newSerialIn: string, n
     await audit(tx, me, 'warranty', 'อนุมัติเคลม · เปลี่ยนเครื่อง', c.serial, [id, `เครื่องใหม่ ${newSerial}`, note].filter(Boolean).join(' · '));
     return tx.claim.findUniqueOrThrow({ where: { id }, include: { customer: true, unit: { select: { item: { select: { name: true } } } } } });
   });
-  await mailSafe(done.customer.email, `ผลการเคลม ${id}: เปลี่ยนเครื่องใหม่ให้แล้ว`,
-    [`เรียนคุณ${done.customer.name}`, '', `ร้านเปลี่ยน ${done.unit.item.name} ให้แล้ว`, `เครื่องเดิม Serial ${c.serial} → เครื่องใหม่ Serial ${newSerial}`, ...(note ? [`หมายเหตุ: ${note}`] : []), '', 'ประกันของเครื่องใหม่นับต่อจากเครื่องเดิม'].join('\n'));
+  await mailSafe(done.customer.email, `ผลการเคลม ${id}: เปลี่ยนเครื่องใหม่ให้แล้ว`, {
+    title: 'แจ้งผลการเคลม: เปลี่ยนเครื่องใหม่', greeting: `เรียน คุณ${done.customer.name}`,
+    intro: [`ร้านได้อนุมัติเคลมและเปลี่ยน ${done.unit.item.name} เครื่องใหม่ให้ท่านแล้ว`],
+    facts: [['เลขที่เคลม', id], ['สินค้า', done.unit.item.name], ['Serial เครื่องเดิม', c.serial], ['Serial เครื่องใหม่', newSerial], ...(note ? [['หมายเหตุ', note] as [string, string]] : [])],
+    button: { text: 'ติดตามสถานะการเคลม', href: '/account/claims' },
+    outro: ['ระยะประกันของเครื่องใหม่นับต่อจากเครื่องเดิม โปรดเก็บหมายเลข Serial ใหม่ไว้ใช้อ้างอิง'],
+  });
 }
 
-async function mailSafe(to: string, subject: string, text: string) {
+async function mailSafe(to: string, subject: string, mail: Mail) {
   try {
-    const html = `<div style="font-family:sans-serif;white-space:pre-line">${text.replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]!)}</div>`;
+    const { text, html } = renderMail(mail);
     await sendMail(to, subject, text, html);
   } catch (e) { console.error('claim mail failed', e); }
 }

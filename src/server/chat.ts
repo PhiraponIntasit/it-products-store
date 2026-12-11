@@ -4,7 +4,8 @@ import { db, num } from './db';
 import { Fail, str } from './act';
 import { audit } from './auth';
 import { getCustomer } from './customer-session';
-import { appUrl, sendMail } from './mail';
+import { sendMail } from './mail';
+import { renderMail, type Mail } from './mail-layout';
 import { ORDER_ST } from './orders';
 import { CLAIM_ST, OPEN_CLAIM } from './claims';
 import { MISS, ruleReply, type AssistantReply } from './assistant';
@@ -278,11 +279,12 @@ export async function staffReply(me: Staff, id: string, textIn: string) {
   const quiet = !t.emailedAt || Date.now() - t.emailedAt.getTime() > EMAIL_GAP_MS;
   if (away && quiet) {
     await db.chatThread.update({ where: { id }, data: { emailedAt: new Date() } });
-    const base = appUrl();
-    await mailSafe(t.customer.email, 'พนักงาน COREPICK ตอบแชทของคุณแล้ว', [
-      `เรียนคุณ${nameOf(t)}`, '', `${me.name} ตอบข้อความของคุณ:`, '', text, '',
-      base ? `อ่านและตอบกลับได้ที่ ${base}/?chat=1` : 'เปิดหน้าร้านแล้วกดปุ่มแชทเพื่ออ่านและตอบกลับ',
-    ].join('\n'));
+    await mailSafe(t.customer.email, 'พนักงาน COREPICK ตอบแชทของคุณแล้ว', {
+      title: 'มีข้อความตอบกลับจากร้าน', greeting: `เรียน คุณ${nameOf(t)}`,
+      intro: ['พนักงานของร้านได้ตอบข้อความในแชทของท่านแล้ว'],
+      quote: { by: `${me.name} · พนักงาน COREPICK`, text },
+      button: { text: 'อ่านและตอบกลับในแชท', href: '/?chat=1' },
+    });
   }
 }
 
@@ -305,9 +307,9 @@ export async function chatBadge(meId: string) {
   return { waiting, mineUnread: [...unread.values()].filter(n => n > 0).length };
 }
 
-async function mailSafe(to: string, subject: string, text: string) {
+async function mailSafe(to: string, subject: string, mail: Mail) {
   try {
-    const html = `<div style="font-family:sans-serif;white-space:pre-line">${text.replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]!)}</div>`;
+    const { text, html } = renderMail(mail);
     await sendMail(to, subject, text, html);
   } catch (e) { console.error('chat mail failed', e); }
 }

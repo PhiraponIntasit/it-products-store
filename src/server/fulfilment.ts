@@ -5,7 +5,8 @@ import { Fail, str } from './act';
 import { audit } from './auth';
 import { baht, REFUND_ROLES } from '@/lib/domain';
 import { CARRIERS } from '@/lib/shop';
-import { appUrl, sendMail } from './mail';
+import { sendMail } from './mail';
+import { renderMail, type Mail } from './mail-layout';
 
 // After payment (phase 4): paid → packing → shipped (carrier + tracking, serials of serial-tracked units
 // recorded against the order line) → completed. Staff may cancel a paid/packing order and refund it, which
@@ -61,11 +62,16 @@ export async function shipOrder(me: Staff, id: string, carrierIn: string, tracki
     await audit(tx, me, 'order', 'จัดส่งสินค้า', id, `${carrier} ${tracking}` + (all.length ? ` · Serial ${all.join(', ')}` : ''));
   });
 
-  const base = appUrl();
-  await mailSafe(o.customer.email, `จัดส่งคำสั่งซื้อ ${id} แล้ว — ${carrier} ${tracking}`,
-    [`เรียนคุณ${o.customer.name}`, '', `ร้านจัดส่งคำสั่งซื้อ ${id} แล้ว`, `ขนส่ง: ${carrier}`, `เลขพัสดุ: ${tracking}`, '', `จัดส่งถึง ${o.shipName} ${o.shipPhone}`, o.shipAddress,
-      ...(all.length ? ['', 'Serial สินค้า (ใช้อ้างอิงเมื่อเคลมประกัน):', ...plan.flatMap(p => p.serials.map(s => `- ${p.line.name}: ${s}`))] : []),
-      base ? `\nดูคำสั่งซื้อ: ${base}/pay/${id}` : ''].join('\n'));
+  const serialOf = new Map(plan.map(p => [p.line.id, p.serials]));
+  await mailSafe(o.customer.email, `จัดส่งคำสั่งซื้อ ${id} แล้ว — ${carrier} ${tracking}`, {
+    title: 'แจ้งการจัดส่งสินค้า', greeting: `เรียน คุณ${o.customer.name}`,
+    intro: [`ร้านได้จัดส่งสินค้าตามคำสั่งซื้อ ${id} เรียบร้อยแล้ว ท่านสามารถติดตามพัสดุได้ด้วยเลขพัสดุด้านล่าง`],
+    facts: [['เลขที่คำสั่งซื้อ', id], ['บริษัทขนส่ง', carrier], ['เลขพัสดุ', tracking]],
+    items: o.lines.map(l => ({ name: l.name, qty: l.qty, amount: baht(num(l.price) * l.qty), note: serialOf.get(l.id)?.length ? `Serial: ${serialOf.get(l.id)!.join(', ')}` : undefined })),
+    boxes: [{ title: 'จัดส่งถึง', lines: [`${o.shipName} · ${o.shipPhone}`, o.shipAddress] }],
+    button: { text: 'ดูคำสั่งซื้อของฉัน', href: '/account/orders' },
+    outro: ['เมื่อได้รับสินค้าแล้ว กรุณากด "ได้รับสินค้าแล้ว" ในหน้าคำสั่งซื้อ', ...(all.length ? ['โปรดเก็บหมายเลข Serial ไว้ใช้อ้างอิงเมื่อแจ้งเคลมประกัน'] : [])],
+  });
 }
 
 /** Delivered: by staff, or by the customer confirming receipt. */
@@ -107,8 +113,13 @@ export async function refundOrder(me: Staff, id: string, reasonIn: string, refIn
     await tx.payment.updateMany({ where: { orderId: id, status: 'successful' }, data: { status: 'refunded' } });
     await audit(tx, me, 'order', 'ยกเลิกและคืนเงิน · คืนสินค้าเข้าสต็อก', id, `${baht(num(o.total))} · อ้างอิง ${ref} · ${reason}`);
   });
-  await mailSafe(o.customer.email, `คืนเงินคำสั่งซื้อ ${id} แล้ว`,
-    [`เรียนคุณ${o.customer.name}`, '', `ร้านยกเลิกคำสั่งซื้อ ${id} และโอนเงินคืน ${baht(num(o.total))} แล้ว`, `เหตุผล: ${reason}`, `เลขอ้างอิงการโอน: ${ref}`, '', 'ขออภัยในความไม่สะดวก'].join('\n'));
+  await mailSafe(o.customer.email, `คืนเงินคำสั่งซื้อ ${id} แล้ว`, {
+    title: 'แจ้งยกเลิกคำสั่งซื้อและคืนเงิน', greeting: `เรียน คุณ${o.customer.name}`,
+    intro: [`ร้านได้ยกเลิกคำสั่งซื้อ ${id} และโอนเงินคืนให้ท่านเรียบร้อยแล้ว`],
+    facts: [['เลขที่คำสั่งซื้อ', id], ['ยอดเงินที่คืน', baht(num(o.total))], ['เลขอ้างอิงการโอน', ref], ['เหตุผล', reason]],
+    button: { text: 'ดูคำสั่งซื้อของฉัน', href: '/account/orders' },
+    outro: ['ร้านต้องขออภัยในความไม่สะดวก หากยังไม่ได้รับเงินภายใน 3 วันทำการ กรุณาติดต่อร้าน'],
+  });
 }
 
 /** Money that arrived after the order had expired or been cancelled: record that it was sent back. */
@@ -125,9 +136,9 @@ export async function refundLatePayment(me: Staff, id: string, refIn: string) {
   });
 }
 
-async function mailSafe(to: string, subject: string, text: string) {
+async function mailSafe(to: string, subject: string, mail: Mail) {
   try {
-    const html = `<div style="font-family:sans-serif;white-space:pre-line">${text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)}</div>`;
+    const { text, html } = renderMail(mail);
     await sendMail(to, subject, text, html);
   } catch (e) { console.error('order mail failed', e); }
 }
