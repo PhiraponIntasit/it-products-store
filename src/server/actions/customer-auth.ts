@@ -1,10 +1,14 @@
 'use server';
 import bcrypt from 'bcryptjs';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { db } from '../db';
 import { createCustomerSession, destroyCustomerSession } from '../customer-session';
 import { mergeGuestCart } from '../cart';
 import { passwordProblem } from '@/lib/password';
+import { appUrl, sendMail } from '../mail';
+import { SHOP } from '@/lib/shop';
+import { bahtS } from '@/lib/domain';
 
 // Storefront sign-up / sign-in / sign-out. Customers are their own table with their own session cookie
 // (customer-session.ts), so a customer account can never open the back office.
@@ -50,7 +54,36 @@ export async function registerCustomer(_prev: State, fd: FormData): Promise<Stat
   }
   await createCustomerSession(id);
   await mergeGuestCart(id);
+  after(() => welcomeMail(email, name)); // after the response: signing up never waits for the mail server
   redirect(nextPath(fd.get('next')));
+}
+
+const NEW_CUSTOMER_CODE = 'WELCOME10';
+const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+/** Welcome email; mentions the new-customer code only while it is live. A failure is logged, never shown. */
+async function welcomeMail(to: string, name: string) {
+  try {
+    const base = appUrl() ?? '', now = new Date();
+    const c = await db.coupon.findUnique({ where: { code: NEW_CUSTOMER_CODE } });
+    const live = c && c.active && c.startsAt <= now && c.endsAt > now && (c.usageLimit == null || c.used < c.usageLimit);
+    const offer = live
+      ? `ส่วนลดลูกค้าใหม่: ใส่โค้ด ${c.code} ตอนชำระเงิน ลด ${c.kind === 'percent' ? `${Number(c.value)}%` : bahtS(Number(c.value))}${c.maxDiscount != null ? ` (สูงสุด ${bahtS(Number(c.maxDiscount))})` : ''}${Number(c.minSpend) > 0 ? ` เมื่อซื้อครบ ${bahtS(Number(c.minSpend))}` : ''}${c.oncePerCustomer ? ' ใช้ได้ครั้งเดียว' : ''}`
+      : '';
+    const links: [string, string][] = [['เลือกซื้อสินค้า', '/shop'], ['จัดสเปคคอม (เช็กความเข้ากันให้ทุกชิ้น)', '/build'], ['บัญชีของฉัน · คำสั่งซื้อและเคลม', '/account']];
+    await sendMail(to, `ยินดีต้อนรับสู่ ${SHOP.brand}`,
+      [`สวัสดีคุณ ${name}`, '', `ขอบคุณที่สมัครสมาชิก ${SHOP.brand} บัญชีของคุณคือ ${to}`, ...(offer ? ['', offer] : []), '',
+        ...links.map(([t, h]) => `• ${t}: ${base}${h}`), '',
+        'ทุกคำสั่งซื้อติดตามสถานะและแจ้งเคลมออนไลน์ได้ในบัญชีของคุณ มีคำถามกด "แชทกับเรา" มุมขวาล่างของเว็บได้เลย', '',
+        `${SHOP.name} · โทร ${SHOP.phone}`].join('\n'),
+      `<p>สวัสดีคุณ ${esc(name)}</p><p>ขอบคุณที่สมัครสมาชิก <b>${esc(SHOP.brand)}</b> บัญชีของคุณคือ ${esc(to)}</p>
+       ${offer ? `<p style="padding:10px 14px;border:1px dashed #2563eb;border-radius:8px">${esc(offer)}</p>` : ''}
+       <ul>${links.map(([t, h]) => `<li><a href="${base}${h}">${esc(t)}</a></li>`).join('')}</ul>
+       <p>ทุกคำสั่งซื้อติดตามสถานะและแจ้งเคลมออนไลน์ได้ในบัญชีของคุณ มีคำถามกด "แชทกับเรา" มุมขวาล่างของเว็บได้เลย</p>
+       <p style="color:#666">${esc(SHOP.name)} · โทร ${esc(SHOP.phone)}</p>`);
+  } catch (e) {
+    console.error('welcome email failed', e);
+  }
 }
 
 export async function loginCustomer(_prev: State, fd: FormData): Promise<State> {
