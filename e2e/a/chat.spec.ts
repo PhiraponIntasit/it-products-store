@@ -86,10 +86,11 @@ test('visitor must sign in, comes back with the chat open; live replies both way
   expect(await db.auditLog.count({ where: { cat: 'chat', target: t.id, action: 'ปิดแชทลูกค้า' } })).toBe(1);
   await expect(panel(page)).toContainText('วิภาดา รุ่งเรือง ปิดบทสนทนา');
 
-  // The ended conversation stays visible (no "end" button); the next message starts a new one.
+  // Staff closed it: the window starts fresh but shows their closing line, with a link to read the chat again; the next message starts a new one.
   await page.goto('/');
   await openChat(page);
-  await expect(panel(page)).toContainText('วิภาดา รุ่งเรือง ปิดบทสนทนา');
+  await expect(panel(page).getByTestId('chat-ended')).toContainText('วิภาดา รุ่งเรือง ปิดบทสนทนา');
+  await expect(panel(page).locator('[data-role="customer"]')).toHaveCount(0);
   await expect(panel(page).getByRole('button', { name: 'จบการสนทนา' })).toHaveCount(0);
   await panel(page).getByLabel('ข้อความ', { exact: true }).fill('มีอีกเรื่องค่ะ');
   await panel(page).getByRole('button', { name: 'ส่งข้อความ' }).click();
@@ -144,6 +145,23 @@ test('take shows the customer who is answering; the customer can end the chat', 
   page.once('dialog', d => d.accept());
   await panel(page).getByRole('button', { name: 'จบการสนทนา' }).click();
   await expect.poll(async () => (await db.chatThread.findUniqueOrThrow({ where: { id: t.id } })).status).toBe('closed');
+
+  // The window starts fresh; the ended chat is in the history, readable but not writable.
+  await expect(panel(page).locator('[data-role="customer"]')).toHaveCount(0);
+  await expect(panel(page).getByTestId('chat-ended')).toHaveCount(0); // the customer ended it: no notice
+  await panel(page).getByRole('button', { name: 'ประวัติ (1)' }).click();
+  await panel(page).getByRole('button', { name: /อยากเปลี่ยนที่อยู่จัดส่ง/ }).click();
+  await expect(panel(page)).toContainText('อ่านอย่างเดียว');
+  await expect(panel(page).locator('[data-role="customer"]', { hasText: 'อยากเปลี่ยนที่อยู่จัดส่ง' })).toBeVisible();
+  await expect(panel(page)).toContainText('ลูกค้าปิดบทสนทนา');
+  await expect(panel(page).getByLabel('ข้อความ', { exact: true })).toHaveCount(0);
+  await panel(page).getByRole('button', { name: '← กลับไปแชท' }).click();
+  await expect(panel(page).getByLabel('ข้อความ', { exact: true })).toBeVisible();
+
+  // Someone else's chat can't be read through the history endpoint.
+  const other = await makeCustomer('ทดสอบ คนอื่น');
+  const theirs = await db.chatThread.create({ data: { customerId: other.id, status: 'closed', closedAt: new Date() } });
+  expect((await page.request.get(`/api/chat?past=${theirs.id}`)).status()).toBe(404);
   await mg.context().close();
 });
 
