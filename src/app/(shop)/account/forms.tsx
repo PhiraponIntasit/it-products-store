@@ -16,7 +16,8 @@ export function LoginForm({ next }: { next: string }) {
       <div className="field"><label htmlFor="cl-email">อีเมล</label>
         <input id="cl-email" name="email" type="email" className="input" autoComplete="email" inputMode="email" defaultValue={state.values?.email} required /></div>
       <div className="field"><label htmlFor="cl-password">รหัสผ่าน</label>
-        <input id="cl-password" name="password" type="password" className="input" autoComplete="current-password" required /></div>
+        <input id="cl-password" name="password" type="password" className="input" autoComplete="current-password" required />
+        <Link href="/account/forgot-password" style={{ fontSize: 13, alignSelf: 'flex-end' }}>ลืมรหัสผ่าน?</Link></div>
       {state.error && <div className="err" role="alert">{state.error}</div>}
       <button className="btn btn-primary btn-block" disabled={pending}>{pending ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ'}</button>
       <p className={css.authAlt}>ยังไม่มีบัญชี? <Link href={`/account/register${q(next)}`}>สมัครสมาชิก</Link></p>

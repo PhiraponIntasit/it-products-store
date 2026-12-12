@@ -1,10 +1,15 @@
 'use server';
 import bcrypt from 'bcryptjs';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { db } from '../db';
 import { createCustomerSession, destroyCustomerSession } from '../customer-session';
 import { mergeGuestCart } from '../cart';
 import { passwordProblem } from '@/lib/password';
+import { sendMail } from '../mail';
+import { renderMail } from '../mail-layout';
+import { SHOP } from '@/lib/shop';
+import { bahtS } from '@/lib/domain';
 
 // Storefront sign-up / sign-in / sign-out. Customers are their own table with their own session cookie
 // (customer-session.ts), so a customer account can never open the back office.
@@ -50,7 +55,37 @@ export async function registerCustomer(_prev: State, fd: FormData): Promise<Stat
   }
   await createCustomerSession(id);
   await mergeGuestCart(id);
+  after(() => welcomeMail(email, name)); // after the response: signing up never waits for the mail server
   redirect(nextPath(fd.get('next')));
+}
+
+const NEW_CUSTOMER_CODE = 'WELCOME10';
+const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+/** Welcome email; mentions the new-customer code only while it is live. A failure is logged, never shown. */
+async function welcomeMail(to: string, name: string) {
+  try {
+    const now = new Date();
+    const c = await db.coupon.findUnique({ where: { code: NEW_CUSTOMER_CODE } });
+    const live = c && c.active && c.startsAt <= now && c.endsAt > now && (c.usageLimit == null || c.used < c.usageLimit);
+    const offer = live
+      ? `ส่วนลดลูกค้าใหม่: ใส่โค้ด ${c.code} ตอนชำระเงิน ลด ${c.kind === 'percent' ? `${Number(c.value)}%` : bahtS(Number(c.value))}${c.maxDiscount != null ? ` (สูงสุด ${bahtS(Number(c.maxDiscount))})` : ''}${Number(c.minSpend) > 0 ? ` เมื่อซื้อครบ ${bahtS(Number(c.minSpend))}` : ''}${c.oncePerCustomer ? ' ใช้ได้ครั้งเดียว' : ''}`
+      : '';
+    const { text, html } = renderMail({
+      title: `ยินดีต้อนรับสู่ ${SHOP.brand}`, greeting: `สวัสดีคุณ ${name}`,
+      intro: [`ขอบคุณที่สมัครสมาชิกกับ ${SHOP.brand} บัญชีของท่านพร้อมใช้งานแล้ว`],
+      facts: [['อีเมลที่ใช้เข้าสู่ระบบ', to]],
+      boxes: [
+        ...(offer ? [{ title: 'สิทธิพิเศษสำหรับลูกค้าใหม่', lines: [offer] }] : []),
+        { title: 'สิ่งที่ทำได้ในบัญชีของท่าน', lines: ['• เลือกซื้อสินค้าและจัดสเปคคอม (ระบบเช็กความเข้ากันให้ทุกชิ้น)', '• ติดตามสถานะคำสั่งซื้อและเลขพัสดุ', '• แจ้งเคลมประกันออนไลน์และติดตามผล'] },
+      ],
+      button: { text: 'เริ่มเลือกซื้อสินค้า', href: '/shop' },
+      outro: ['หากมีคำถาม กดปุ่ม "แชทกับเรา" มุมขวาล่างของเว็บไซต์ได้ตลอดเวลา'],
+    });
+    await sendMail(to, `ยินดีต้อนรับสู่ ${SHOP.brand}`, text, html);
+  } catch (e) {
+    console.error('welcome email failed', e);
+  }
 }
 
 export async function loginCustomer(_prev: State, fd: FormData): Promise<State> {

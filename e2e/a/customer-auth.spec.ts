@@ -7,7 +7,11 @@ import { db } from '../helpers';
 const DOMAIN = '@e2e-auth.example';
 const n = Date.now().toString(36);
 const PW = 'shop-pass-123';
-test.afterAll(async () => { await db.customer.deleteMany({ where: { email: { endsWith: DOMAIN } } }); });
+test.afterAll(async () => {
+  await db.customer.deleteMany({ where: { email: { endsWith: DOMAIN } } });
+  const { mails } = await import('../b/shop'), { rmSync } = await import('node:fs'), path = await import('node:path');
+  for (const m of mails().filter(x => x.to.endsWith(DOMAIN))) rmSync(path.resolve(process.env.MAIL_OUTBOX_DIR || './storage/outbox', m.file), { force: true });
+});
 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'เมนูร้าน' });
 
@@ -108,4 +112,31 @@ test('after signing in: back to checkout, never to another site; no way into the
   // a customer session is not a staff session
   await page.goto('/dashboard');
   await expect(page).toHaveURL(/\/login\?next=/);
+});
+
+test('signing up sends a welcome email; it offers the new-customer code only while that code is live', async ({ page }) => {
+  const { mails } = await import('../b/shop');
+  const welcome = (to: string) => mails().filter(m => m.to === to && m.subject === 'ยินดีต้อนรับสู่ COREPICK');
+  const a = `welcome-a-${n}${DOMAIN}`, b = `welcome-b-${n}${DOMAIN}`;
+  await page.goto('/account/register');
+  await register(page, { name: 'มาลี ต้อนรับ', email: a });
+  await expect(page).toHaveURL(/\/$/);
+  await expect.poll(() => welcome(a).length).toBe(1);
+  const m = welcome(a)[0];
+  expect(m.text).toContain('สวัสดีคุณ มาลี ต้อนรับ');
+  expect(m.text).toContain('WELCOME10');
+  expect(m.text).toMatch(/\/shop\b/);
+
+  const code = await db.coupon.findUniqueOrThrow({ where: { code: 'WELCOME10' } });
+  await db.coupon.update({ where: { code: 'WELCOME10' }, data: { active: false } });
+  try {
+    await page.context().clearCookies();
+    await page.goto('/account/register');
+    await register(page, { email: b });
+    await expect(page).toHaveURL(/\/$/);
+    await expect.poll(() => welcome(b).length).toBe(1);
+    expect(welcome(b)[0].text).not.toContain('WELCOME10');
+  } finally {
+    await db.coupon.update({ where: { code: 'WELCOME10' }, data: { active: code.active } });
+  }
 });

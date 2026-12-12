@@ -4,7 +4,8 @@ import { db, num } from './db';
 import { Fail, str } from './act';
 import { audit } from './auth';
 import { getCustomer } from './customer-session';
-import { appUrl, sendMail } from './mail';
+import { sendMail } from './mail';
+import { renderMail, type Mail } from './mail-layout';
 import { ORDER_ST } from './orders';
 import { CLAIM_ST, OPEN_CLAIM } from './claims';
 import { MISS, ruleReply, type AssistantReply } from './assistant';
@@ -46,14 +47,20 @@ export type ChatMsg = ReturnType<typeof msgOut>;
 
 // ── Customer side ─────────────────────────────────────────────────────────────
 
-/** What the widget shows: who the customer is, their latest conversation (an ended one stays visible until they write
- *  again, so they see that it was closed) and messages after `afterId`. Marks them seen.
+const CUSTOMER_CLOSED = 'ลูกค้าปิดบทสนทนา';
+/** How long a conversation staff closed is mentioned above a fresh chat. */
+const ENDED_NOTE_MS = 24 * 36e5;
+type Ended = { id: string; note: string } | null;
+
+/** What the widget shows: who the customer is, their open conversation (an ended one moves to the history, and the
+ *  window starts fresh) and its messages after `afterId`. Marks them seen. When staff closed the latest conversation in
+ *  the last day, `ended` carries their closing line so the customer still sees it.
  *  A visitor who isn't signed in gets `signedIn: false` and nothing else. */
 export async function customerChat(afterId = 0) {
   const me = await getCustomer();
-  if (!me) return { signedIn: false, name: '', thread: null, messages: [] as ChatMsg[] };
-  const t = await db.chatThread.findFirst({ where: { customerId: me.id }, orderBy: { createdAt: 'desc' }, include: threadInclude });
-  if (!t) return { signedIn: true, name: me.name, thread: null, messages: [] as ChatMsg[] };
+  if (!me) return { signedIn: false, name: '', thread: null, messages: [] as ChatMsg[], ended: null as Ended, history: 0 };
+  const [t, history] = await Promise.all([openThread(me.id), db.chatThread.count({ where: { customerId: me.id, status: 'closed' } })]);
+  if (!t) return { signedIn: true, name: me.name, thread: null, messages: [] as ChatMsg[], ended: await endedNote(me.id), history };
   const [messages] = await Promise.all([
     db.chatMessage.findMany({ where: { threadId: t.id, id: { gt: afterId } }, orderBy: { id: 'asc' }, take: PAGE }),
     db.chatThread.update({ where: { id: t.id }, data: { customerSeenAt: new Date(), updatedAt: t.updatedAt } }), // polling must not reorder the inbox
@@ -61,10 +68,40 @@ export async function customerChat(afterId = 0) {
   return {
     signedIn: true, name: me.name,
     thread: { id: t.id, status: t.status, statusLabel: CHAT_ST[t.status]?.[0] ?? t.status, staff: t.status === 'open' ? t.assignee?.name ?? '' : '' },
-    messages: messages.map(msgOut),
+    messages: messages.map(msgOut), ended: null as Ended, history,
   };
 }
 export type CustomerChat = Awaited<ReturnType<typeof customerChat>>;
+
+async function endedNote(customerId: string): Promise<Ended> {
+  const t = await db.chatThread.findFirst({ where: { customerId }, orderBy: { createdAt: 'desc' }, select: { id: true, status: true, closedAt: true } });
+  if (!t || t.status !== 'closed' || !t.closedAt || Date.now() - t.closedAt.getTime() > ENDED_NOTE_MS) return null;
+  const last = await db.chatMessage.findFirst({ where: { threadId: t.id, role: 'system' }, orderBy: { id: 'desc' }, select: { text: true } });
+  return last && last.text !== CUSTOMER_CLOSED ? { id: t.id, note: last.text } : null;
+}
+
+/** The customer's ended conversations, newest first, for the widget's history list. */
+export async function customerHistory() {
+  const me = await getCustomer();
+  if (!me) return [];
+  const rows = await db.chatThread.findMany({
+    where: { customerId: me.id, status: 'closed' }, orderBy: { createdAt: 'desc' }, take: 30,
+    select: { id: true, createdAt: true, closedAt: true, _count: { select: { messages: true } },
+      messages: { where: { role: 'customer' }, orderBy: { id: 'asc' }, take: 1, select: { text: true } } },
+  });
+  return rows.map(r => ({ id: r.id, at: r.createdAt.toISOString(), closedAt: r.closedAt?.toISOString() ?? null, count: r._count.messages, first: (r.messages[0]?.text ?? '').slice(0, 80) }));
+}
+export type ChatHistoryItem = Awaited<ReturnType<typeof customerHistory>>[number];
+
+/** One ended conversation of the signed-in customer (read-only), or null if it isn't theirs. */
+export async function customerPastChat(id: string) {
+  const me = await getCustomer();
+  if (!me || !id) return null;
+  const t = await db.chatThread.findFirst({ where: { id, customerId: me.id, status: 'closed' }, select: { id: true, createdAt: true } });
+  if (!t) return null;
+  const messages = await db.chatMessage.findMany({ where: { threadId: t.id }, orderBy: { id: 'asc' }, take: PAGE });
+  return { id: t.id, at: t.createdAt.toISOString(), messages: messages.map(msgOut) };
+}
 
 async function signedIn() {
   const me = await getCustomer();
@@ -133,7 +170,7 @@ export async function customerClose() {
   if (!t) return;
   await db.$transaction([
     db.chatThread.update({ where: { id: t.id }, data: { status: 'closed', closedAt: new Date() } }),
-    db.chatMessage.create({ data: { threadId: t.id, role: 'system', text: 'ลูกค้าปิดบทสนทนา' } }),
+    db.chatMessage.create({ data: { threadId: t.id, role: 'system', text: CUSTOMER_CLOSED } }),
   ]);
 }
 
@@ -242,11 +279,12 @@ export async function staffReply(me: Staff, id: string, textIn: string) {
   const quiet = !t.emailedAt || Date.now() - t.emailedAt.getTime() > EMAIL_GAP_MS;
   if (away && quiet) {
     await db.chatThread.update({ where: { id }, data: { emailedAt: new Date() } });
-    const base = appUrl();
-    await mailSafe(t.customer.email, 'พนักงาน COREPICK ตอบแชทของคุณแล้ว', [
-      `เรียนคุณ${nameOf(t)}`, '', `${me.name} ตอบข้อความของคุณ:`, '', text, '',
-      base ? `อ่านและตอบกลับได้ที่ ${base}/?chat=1` : 'เปิดหน้าร้านแล้วกดปุ่มแชทเพื่ออ่านและตอบกลับ',
-    ].join('\n'));
+    await mailSafe(t.customer.email, 'พนักงาน COREPICK ตอบแชทของคุณแล้ว', {
+      title: 'มีข้อความตอบกลับจากร้าน', greeting: `เรียน คุณ${nameOf(t)}`,
+      intro: ['พนักงานของร้านได้ตอบข้อความในแชทของท่านแล้ว'],
+      quote: { by: `${me.name} · พนักงาน COREPICK`, text },
+      button: { text: 'อ่านและตอบกลับในแชท', href: '/?chat=1' },
+    });
   }
 }
 
@@ -269,9 +307,9 @@ export async function chatBadge(meId: string) {
   return { waiting, mineUnread: [...unread.values()].filter(n => n > 0).length };
 }
 
-async function mailSafe(to: string, subject: string, text: string) {
+async function mailSafe(to: string, subject: string, mail: Mail) {
   try {
-    const html = `<div style="font-family:sans-serif;white-space:pre-line">${text.replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]!)}</div>`;
+    const { text, html } = renderMail(mail);
     await sendMail(to, subject, text, html);
   } catch (e) { console.error('chat mail failed', e); }
 }

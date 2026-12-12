@@ -311,6 +311,7 @@ model Customer {
   sessions     CustomerSession[]
   claims       Claim[]
   chats        ChatThread[]
+  resets       CustomerPasswordReset[]
 }
 
 /// A signed-in customer's browser. Kept apart from staff sessions so a customer cookie can never open the back office.
@@ -323,6 +324,19 @@ model CustomerSession {
   createdAt  DateTime @default(now())
 
   @@index([customerId])
+}
+
+/// One-time "forgot password" link for a shop customer, sent by email. Only the sha256 of the token is stored.
+/// Kept apart from PasswordReset (staff), like the sessions, so a customer link can never set a staff password.
+model CustomerPasswordReset {
+  id         String    @id
+  customerId String
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime
+  usedAt     DateTime?
+
+  @@index([customerId, createdAt])
 }
 
 model Address {

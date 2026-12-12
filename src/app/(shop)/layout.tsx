@@ -5,15 +5,18 @@ import { cartView } from '@/server/cart';
 import { Logo } from '@/components/logo';
 import { SHOP } from '@/lib/shop';
 import { FREE_SHIPPING_MIN, UPCOUNTRY_FEE } from '@/lib/shipping';
+import { ThemeSync, ThemeToggle } from '@/components/theme-toggle';
+import { themeOf } from '@/server/theme';
 import { ChatWidget } from './chat-widget';
 import css from './storefront.module.css';
 
 // Storefront frame: header with search, the page, and a footer with the shop's details and policies.
 // Staff signed in to the back office (a separate session) get a thin bar back to it.
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
-  const [me, cart, staff] = await Promise.all([getCustomer(), cartView(), getUser()]);
+  const [me, cart, staff, theme] = await Promise.all([getCustomer(), cartView(), getUser(), themeOf('shop')]);
   return (
     <div className={css.shop}>
+      <ThemeSync area="shop" initial={theme} />
       {staff && (
         <div className={css.staffBar} role="region" aria-label="แถบพนักงาน">
           <span>กำลังดูหน้าร้านขณะเข้าสู่ระบบหลังร้านเป็น <strong>{staff.name}</strong></span>
@@ -44,6 +47,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
               <span className={css.staffText}>พนักงาน</span>
             </Link>}
           </nav>
+          <ThemeToggle area="shop" initial={theme} className={css.themeBtn} />
         </div>
       </header>
       <main className={css.main}>{children}</main>
