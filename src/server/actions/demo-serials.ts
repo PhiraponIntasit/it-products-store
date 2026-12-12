@@ -32,3 +32,19 @@ export async function demoSerials(want: Want[]): Promise<{ ok: true; serials: Re
   }
   return { ok: true, serials: out };
 }
+
+/** Demo only: serials of `sku` that are on the shelf now (status in_stock), oldest first, for packing an order.
+ *  Skips what the form already holds. Shipping still checks every serial itself. */
+export async function demoPickSerials(sku: string, n: number, exclude: string[] = []): Promise<{ ok: true; serials: string[] } | { ok: false; error: string }> {
+  try { await requireAction('orders'); } catch (e) { return { ok: false, error: (e as Error).message }; }
+  if (!config.showDemo()) return { ok: false, error: 'ใช้ได้เฉพาะโหมดเดโม' };
+  const take = Math.min(200, Math.max(0, Math.floor(Number(n) || 0)));
+  if (!take || typeof sku !== 'string') return { ok: true, serials: [] };
+  const skip = (Array.isArray(exclude) ? exclude : []).map(s => String(s).trim().toUpperCase()).slice(0, 200);
+  const rows = await db.serialNumber.findMany({
+    where: { sku, status: 'in_stock', ...(skip.length ? { serial: { notIn: skip } } : {}) },
+    orderBy: [{ createdAt: 'asc' }, { serial: 'asc' }], take, select: { serial: true },
+  });
+  if (!rows.length) return { ok: false, error: 'ไม่มี Serial ของสินค้านี้เหลือในสต็อก' };
+  return { ok: true, serials: rows.map(r => r.serial) };
+}

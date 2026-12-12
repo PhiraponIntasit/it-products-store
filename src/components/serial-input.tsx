@@ -2,17 +2,22 @@
 import { useState } from 'react';
 import { ScanButton } from './barcode-scanner';
 import { useDemo } from './demo-mode';
-import { demoSerials } from '@/server/actions/demo-serials';
+import { demoPickSerials, demoSerials } from '@/server/actions/demo-serials';
 
 /** One serial per line — typed, pasted, from a USB barcode scanner (it types + Enter) or the camera scanner. */
-export function SerialInput({ id, label, need, value, onChange, receiveSku }: { id: string; label: string; need: number; value: string; onChange: (v: string) => void; receiveSku?: string }) {
+/** Demo mode: `receiveSku` fills made-up new serials (receiving); `pickSku` fills serials already on the shelf (packing). */
+export function SerialInput({ id, label, need, value, onChange, receiveSku, pickSku }: { id: string; label: string; need: number; value: string; onChange: (v: string) => void; receiveSku?: string; pickSku?: string }) {
   const got = lines(value).length;
-  const demo = useDemo() && !!receiveSku, [busy, setBusy] = useState(false);
+  const demo = useDemo() && !!(receiveSku || pickSku), [busy, setBusy] = useState(false), [err, setErr] = useState('');
   const fill = async () => {
-    setBusy(true);
-    const r = await demoSerials([{ sku: receiveSku!, n: need - got, exclude: lines(value) }]).catch(() => null);
+    setBusy(true); setErr('');
+    const have = lines(value);
+    const r = receiveSku
+      ? await demoSerials([{ sku: receiveSku, n: need - got, exclude: have }]).then(x => (x.ok ? { ok: true as const, serials: x.serials[receiveSku] ?? [] } : x)).catch(() => null)
+      : await demoPickSerials(pickSku!, need - got, have).catch(() => null);
     setBusy(false);
-    if (r?.ok) onChange([...lines(value), ...(r.serials[receiveSku!] ?? [])].join('\n'));
+    if (r?.ok) onChange([...have, ...r.serials].join('\n'));
+    else setErr(r?.error ?? 'เติม Serial ไม่สำเร็จ');
   };
   return (
     <div className="field">
@@ -23,7 +28,8 @@ export function SerialInput({ id, label, need, value, onChange, receiveSku }: { 
         <ScanButton label={`สแกน Serial ${label}`} onScan={v => onChange([...lines(value), v].join('\n'))} />
       </div>
       {demo && got < need && <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start', fontSize: 13 }} disabled={busy} onClick={fill}
-        aria-label={`เติม Serial ตัวอย่าง ${label}`}>{busy ? 'กำลังสร้าง…' : `เติม Serial ตัวอย่าง (${need - got})`}</button>}
+        aria-label={`เติม Serial ตัวอย่าง ${label}`}>{busy ? 'กำลังเติม…' : `เติม Serial ตัวอย่าง (${need - got})`}</button>}
+      {demo && err && <p className="err" role="alert" style={{ fontSize: 13 }}>{err}</p>}
     </div>
   );
 }

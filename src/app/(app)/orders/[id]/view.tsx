@@ -90,7 +90,7 @@ function ShipForm({ o, carriers }: { o: OrderDetail; carriers: string[] }) {
     <section className="card stack-4" aria-label="จัดส่ง">
       <h3 className="section-h" style={{ fontSize: 18 }}>จัดส่ง</h3>
       {tracked.length > 0 && <p className="lead" style={{ fontSize: 14 }}>สแกน Serial ของสินค้าที่หยิบใส่กล่องให้ครบทุกชิ้น ใช้อ้างอิงเมื่อลูกค้าเคลมประกัน</p>}
-      {tracked.map(l => <SerialInput key={l.id} id={`sn-${l.sku}`} label={l.name} need={l.qty} value={vals[l.id] ?? ''} onChange={v => setVals(x => ({ ...x, [l.id]: v }))} />)}
+      {tracked.map(l => <SerialInput key={l.id} id={`sn-${l.sku}`} label={l.name} need={l.qty} value={vals[l.id] ?? ''} onChange={v => setVals(x => ({ ...x, [l.id]: v }))} pickSku={l.sku} />)}
       <div className="grid2">
         <div className="field"><label htmlFor="sh-carrier">ขนส่ง</label>
           <select id="sh-carrier" className="input" value={carrier} onChange={e => setCarrier(e.target.value)}>
