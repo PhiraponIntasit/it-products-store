@@ -5,6 +5,8 @@ import type { PRView } from '@/server/views';
 import Link from 'next/link';
 import { addItem, createPR, receivePR, receiveStock } from '@/server/actions/stock';
 import { lines as serialLines, SerialInput } from './serial-input';
+import { useDemo } from './demo-mode';
+import { demoSerials } from '@/server/actions/demo-serials';
 import { useAction } from './use-action';
 import { Dialog, Err } from './dialog';
 import { PrinterIcon } from './icons';
@@ -29,7 +31,7 @@ export function ReceiveDialog({ items, sku: sku0 = '', onClose }: { items: InvIt
       </div>
       <div className="field"><label htmlFor="r-qty">จำนวนที่รับเข้า</label><input id="r-qty" className="input" type="number" min={1} value={qty} onChange={e => setQty(e.target.value)} /></div>
       <div className="field"><label htmlFor="r-note">อ้างอิง / หมายเหตุ</label><input id="r-note" className="input" value={note} onChange={e => setNote(e.target.value)} maxLength={200} placeholder="เช่น เลขที่ใบส่งของ" /></div>
-      {item?.serialTracked && n > 0 && <SerialInput id="r-serials" label={item.name} need={n} value={serials} onChange={setSerials} />}
+      {item?.serialTracked && n > 0 && <SerialInput id="r-serials" label={item.name} need={n} value={serials} onChange={setSerials} receiveSku={item.sku} />}
       <Err msg={error} />
       <div className="dialog-actions">
         <button className="btn btn-secondary" onClick={onClose}>ยกเลิก</button>
@@ -189,10 +191,18 @@ export function ReceivePRDialog({ po, tracked, onClose }: { po: PRView; tracked:
   const rows = po.lineRows.filter(l => tracked.includes(l.sku));
   const [vals, setVals] = useState<Record<string, string>>({});
   const { run, pending, error } = useAction();
+  const demo = useDemo(), [filling, setFilling] = useState(false);
+  const fillAll = async () => {
+    setFilling(true);
+    const r = await demoSerials(rows.map(l => ({ sku: l.sku, n: l.qty - serialLines(vals[l.sku] ?? '').length, exclude: serialLines(vals[l.sku] ?? '') }))).catch(() => null);
+    setFilling(false);
+    if (r?.ok) setVals(x => Object.fromEntries(rows.map(l => [l.sku, [...serialLines(x[l.sku] ?? ''), ...(r.serials[l.sku] ?? [])].join('\n')])));
+  };
   return (
     <Dialog title={`รับเข้าคลัง · ${po.id}`} className="w560" onClose={onClose}>
       <div className="dialog-body">สินค้าต่อไปนี้เก็บ Serial รายชิ้น สแกนหรือพิมพ์ให้ครบทุกชิ้นก่อนรับเข้า รายการอื่นในใบนี้รับเข้าพร้อมกัน</div>
-      {rows.map(l => <SerialInput key={l.sku} id={`rs-${l.sku}`} label={l.name} need={l.qty} value={vals[l.sku] ?? ''} onChange={v => setVals(x => ({ ...x, [l.sku]: v }))} />)}
+      {demo && rows.length > 1 && <button type="button" className="btn btn-secondary" disabled={filling} onClick={fillAll}>{filling ? 'กำลังสร้าง…' : 'เติม Serial ตัวอย่างทุกรายการ (เดโม)'}</button>}
+      {rows.map(l => <SerialInput key={l.sku} id={`rs-${l.sku}`} label={l.name} need={l.qty} value={vals[l.sku] ?? ''} onChange={v => setVals(x => ({ ...x, [l.sku]: v }))} receiveSku={l.sku} />)}
       <Err msg={error} />
       <div className="dialog-actions">
         <button className="btn btn-secondary" onClick={onClose}>ยกเลิก</button>

@@ -42,6 +42,7 @@ export function ProductsView({ rows, page, counts, filter, options }: {
         </form>
         <div style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}>
           <Link href="/products/catalog" className="btn btn-secondary" style={{ textDecoration: 'none' }}>หมวด & ยี่ห้อ</Link>
+          <Link href="/products/import" className="btn btn-secondary" style={{ textDecoration: 'none' }}>นำเข้า CSV</Link>
           <Link href="/products/new" className="btn btn-primary" style={{ textDecoration: 'none' }}>+ สินค้าใหม่</Link>
         </div>
       </div>

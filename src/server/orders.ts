@@ -8,8 +8,10 @@ import { paymentConfig } from './payments/config';
 import { SIGNATURE_HEADER, verify } from './payments/signature';
 import { promptPayPayload } from '@/lib/promptpay';
 import { provinceOf, shippingFee, shippingNote } from '@/lib/shipping';
-import { baht, DISPLAY_TZ } from '@/lib/domain';
-import { appUrl, sendMail } from './mail';
+import { baht, DISPLAY_TZ, fmtDT } from '@/lib/domain';
+import { sendMail } from './mail';
+import { renderMail, type Mail } from './mail-layout';
+import { vatOf } from '@/lib/shop';
 import { checkCoupon, claimCoupon, releaseCoupon } from './coupons';
 import { salesFor } from './pricing';
 
@@ -116,11 +118,16 @@ export async function placeOrder(customer: Customer, addr: AddressIn, saveAddres
     return { id, t };
   });
 
-  const base = appUrl();
-  await mailSafe(customer.email, `ยืนยันคำสั่งซื้อ ${id} — กรุณาชำระเงินภายใน ${fmtTime(expiresAt)} น.`,
-    [`เรียนคุณ${customer.name}`, '', `ได้รับคำสั่งซื้อ ${id} แล้ว ยอดชำระ ${baht(t.total)}`, ...lines.map(l => `- ${l.name} × ${l.qty} = ${baht(l.price * l.qty)}`),
-      t.discount ? `ส่วนลด −${baht(t.discount)}` : '', `ค่าจัดส่ง ${baht(t.shippingFee)}`, '', `ชำระด้วย PromptPay QR ภายใน ${fmtTime(expiresAt)} น. (${paymentConfig.payMinutes()} นาที) หากเลยเวลาคำสั่งซื้อจะถูกยกเลิกอัตโนมัติ`,
-      base ? `ชำระเงิน: ${base}/pay/${id}` : ''].join('\n'));
+  await mailSafe(customer.email, `ยืนยันคำสั่งซื้อ ${id} — กรุณาชำระเงินภายใน ${fmtTime(expiresAt)} น.`, {
+    title: 'ยืนยันคำสั่งซื้อ', greeting: `เรียน คุณ${customer.name}`,
+    intro: ['ขอบคุณที่สั่งซื้อสินค้ากับ COREPICK ร้านได้รับคำสั่งซื้อของท่านแล้ว รายละเอียดดังนี้'],
+    facts: [['เลขที่คำสั่งซื้อ', id], ['วันที่สั่งซื้อ', fmtDT(new Date())], ['ชำระเงินภายใน', `${fmtTime(expiresAt)} น. (${paymentConfig.payMinutes()} นาที)`], ['ช่องทางชำระเงิน', 'PromptPay QR']],
+    items: lines.map(l => ({ name: l.name, qty: l.qty, amount: baht(l.price * l.qty) })),
+    totals: [['ยอดสินค้า', baht(t.subtotal)], ...(t.discount ? [['ส่วนลด', `−${baht(t.discount)}`] as [string, string]] : []), ['ค่าจัดส่ง', t.shippingFee ? baht(t.shippingFee) : 'ฟรี'], ['ยอดที่ต้องชำระ', baht(t.total), true]],
+    boxes: [{ title: 'ที่อยู่จัดส่ง', lines: [`${addr.name} · ${addr.phone}`, addressText(addr)] }],
+    button: { text: 'ชำระเงินด้วย PromptPay', href: `/pay/${id}` },
+    outro: ['หากไม่ชำระภายในเวลาที่กำหนด คำสั่งซื้อจะถูกยกเลิกอัตโนมัติ และสินค้าจะกลับเข้าสต็อก'],
+  });
   return id;
 }
 
@@ -221,9 +228,9 @@ export { SIGNATURE_HEADER };
 
 // ── email ──
 
-async function mailSafe(to: string, subject: string, text: string) {
+async function mailSafe(to: string, subject: string, mail: Mail) {
   try {
-    const html = `<div style="font-family:sans-serif;white-space:pre-line">${text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)}</div>`;
+    const { text, html } = renderMail(mail);
     await sendMail(to, subject, text, html);
   } catch (e) { console.error('order mail failed', e); } // the order stands even if email is down
 }
@@ -231,9 +238,16 @@ async function mailSafe(to: string, subject: string, text: string) {
 async function sendReceipt(orderId: string) {
   const o = await db.order.findUnique({ where: { id: orderId }, include: { lines: true, customer: true } });
   if (!o) return;
-  await mailSafe(o.customer.email, `ชำระเงินสำเร็จ — ใบเสร็จคำสั่งซื้อ ${o.id}`,
-    [`เรียนคุณ${o.customer.name}`, '', `ร้านได้รับชำระเงินคำสั่งซื้อ ${o.id} แล้ว ขอบคุณที่สั่งซื้อกับ COREPICK`, '',
-      ...o.lines.map(l => `- ${l.name} × ${l.qty} = ${baht(num(l.price) * l.qty)}`),
-      `ยอดสินค้า ${baht(num(o.subtotal))}`, num(o.discount) ? `ส่วนลด −${baht(num(o.discount))}` : '', `ค่าจัดส่ง ${baht(num(o.shippingFee))}`,
-      `รวมชำระ ${baht(num(o.total))} (รวม VAT 7%)`, '', `จัดส่งถึง ${o.shipName} ${o.shipPhone}`, o.shipAddress].filter(Boolean).join('\n'));
+  const total = num(o.total), { net, vat } = vatOf(total);
+  await mailSafe(o.customer.email, `ชำระเงินสำเร็จ — ใบเสร็จคำสั่งซื้อ ${o.id}`, {
+    title: 'ใบเสร็จรับเงิน / ใบกำกับภาษีอย่างย่อ', greeting: `เรียน คุณ${o.customer.name}`,
+    intro: [`ร้านได้รับชำระเงินสำหรับคำสั่งซื้อ ${o.id} เรียบร้อยแล้ว ขอบคุณที่ไว้วางใจ COREPICK`],
+    facts: [['เลขที่ใบเสร็จ', 'RC' + o.id.slice(3)], ['เลขที่คำสั่งซื้อ', o.id], ['วันที่ชำระเงิน', o.paidAt ? fmtDT(o.paidAt) : '-'], ['ช่องทางชำระเงิน', 'PromptPay']],
+    items: o.lines.map(l => ({ name: l.name, qty: l.qty, amount: baht(num(l.price) * l.qty) })),
+    totals: [['ยอดสินค้า', baht(num(o.subtotal))], ...(num(o.discount) ? [['ส่วนลด', `−${baht(num(o.discount))}`] as [string, string]] : []),
+      ['ค่าจัดส่ง', num(o.shippingFee) ? baht(num(o.shippingFee)) : 'ฟรี'], ['มูลค่าสินค้าก่อนภาษี', baht(net)], ['ภาษีมูลค่าเพิ่ม 7%', baht(vat)], ['รวมชำระทั้งสิ้น', baht(total), true]],
+    boxes: [{ title: 'จัดส่งถึง', lines: [`${o.shipName} · ${o.shipPhone}`, o.shipAddress] }],
+    button: { text: 'ดูคำสั่งซื้อของฉัน', href: '/account/orders' },
+    outro: ['ร้านจะแพ็กและจัดส่งสินค้าโดยเร็ว และแจ้งเลขพัสดุให้ทราบทางอีเมลอีกครั้ง'],
+  });
 }
