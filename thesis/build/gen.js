@@ -242,7 +242,7 @@ const kv = (k, v) => para([run(k + '\t:\t' + v)], { tabStops: [{ type: TabStopTy
 const ind = t => P(t, { indent: { firstLine: 720 } });
 const absTh = [
   kv('หัวข้อปริญญานิพนธ์', 'ระบบบริหารจัดการคลังสินค้าไอที'), kv('ผู้จัดทำ', 'นาย พีรพล อินทะสิทธิ์ และ นาย พีรณัฐ เมฆฉาย'),
-  kv('อาจารย์ที่ปรึกษา', '..........................................'), kv('หลักสูตรการศึกษา', 'วิทยาศาสตรบัณฑิต (วท.บ.)'),
+  kv('อาจารย์ที่ปรึกษา', 'ดร.อารีย์รัตน์ ส่งสกุลวัฒนา'), kv('หลักสูตรการศึกษา', 'วิทยาศาสตรบัณฑิต (วท.บ.)'),
   kv('สาขาวิชา', 'วิทยาการคอมพิวเตอร์'), kv('คณะ', 'วิทยาลัยนวัตกรรมดิจิทัลเทคโนโลยี'), kv('ปีการศึกษา', '2569'), ...blank(1),
   P('บทคัดย่อ', { bold: true, size: 40, align: C, spacing: { after: 120 } }),
   ind('ปริญญานิพนธ์ฉบับนี้มีวัตถุประสงค์เพื่อพัฒนาระบบบริหารจัดการคลังสินค้าไอที (IT Products Store Management System) สำหรับร้านขายอุปกรณ์คอมพิวเตอร์ ประกอบด้วยหน้าร้านออนไลน์ COREPICK ที่ลูกค้าค้นหาสินค้า จัดสเปคคอมพิวเตอร์ที่ระบบตรวจความเข้ากันได้ ชำระเงินด้วย PromptPay QR แจ้งเคลม และแชทกับผู้ช่วย AI และระบบหลังร้านที่ใช้ฐานข้อมูลเดียวกัน ครอบคลุมการจัดส่งด้วย Serial Number คลังสินค้า การจัดซื้อ โปรโมชั่น การรับประกัน รายงานยอดขาย และ Audit Log โดยพนักงาน 6 บทบาทเห็นเฉพาะเมนูที่มีสิทธิ์'),
@@ -252,8 +252,8 @@ const absTh = [
   para([run('คำสำคัญ: ', { bold: true }), run('ระบบร้านค้าออนไลน์, ระบบบริหารคลังสินค้า, PromptPay QR, การรับประกันสินค้าด้วย Serial Number, การควบคุมสิทธิ์ตามบทบาท, ผู้ช่วยแชท AI')]),
 ];
 const absEn = [
-  kv('Senior Project', 'IT Products Store Management System'), kv('By', 'Mr. Phiraphon Intasit and Mr. Peeranut Mekchay'),
-  kv('Advisor', '..........................................'), kv('Curriculum', 'Bachelor of Science (B.Sc.)'),
+  kv('Senior Project', 'IT Products Store Management System'), kv('By', 'Mr. Phirapon Intasit and Mr. Peeranut Mekchay'),
+  kv('Advisor', 'Dr. Areerat Songsakulwattana'), kv('Curriculum', 'Bachelor of Science (B.Sc.)'),
   kv('Major', 'Computer Science'), kv('Faculty', 'College of Digital Innovation Technology'), kv('Academic Year', '2026'), ...blank(1),
   P('ABSTRACT', { bold: true, size: 40, align: C, spacing: { after: 120 } }),
   ind('This senior project develops the IT Products Store Management System for a computer parts shop. It has two parts sharing one database: COREPICK, an online storefront where customers build a PC with compatibility checks, pay by PromptPay QR, file warranty claims and chat with an AI assistant; and a back office for serial-number fulfilment, inventory, purchasing, promotions, warranty, reports and an audit log, where each of six staff roles sees only its own menus.'),
