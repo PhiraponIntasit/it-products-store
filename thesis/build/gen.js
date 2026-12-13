@@ -154,7 +154,7 @@ while (i < lines.length) {
     const [key, cap] = l.slice(11).split('|');
     const cnt = cs => [cs.length, cs.filter(c => c.type === 'Positive').length, cs.filter(c => c.type === 'Negative').length, cs.filter(c => c.type === 'Positive/Negative').length,
       cs.filter(c => c.method === 'auto').length, cs.filter(c => c.method !== 'auto').length, cs.filter(c => c.status === 'ผ่าน').length, cs.filter(c => c.status !== 'ผ่าน').length].map(String);
-    const rows = [['ที่', 'โมดูล', 'จำนวน~กรณี', 'P', 'N', 'P/N', 'อัตโนมัติ', 'มือ /~สคริปต์', 'ผ่าน', 'ไม่~ผ่าน']]; let k = 0;
+    const rows = [['ที่', 'โมดูล', 'จำนวน~กรณี', 'P', 'N', 'P/N', 'อัตโนมัติ', 'มือ/~สคริปต์', 'ผ่าน', 'ไม่~ผ่าน']]; let k = 0;
     for (const cat of TC_CATS) {
       rows.push({ group: cat[0] });
       for (const m of cat[1]) rows.push([String(++k), m, ...cnt(TC.cases.filter(c => c.module === m))]);
@@ -180,13 +180,13 @@ while (i < lines.length) {
     ];
     const used = new Set(SCOPE.flatMap(x => x[1])); const missing = [...new Set(TC.cases.map(c => c.module))].filter(m => !used.has(m));
     if (missing.length) throw Error('modules not in scope map: ' + missing);
-    const rows = [['ขอบเขต (หัวข้อ 1.5)', 'โมดูลของกรณีทดสอบ', 'P', 'N', 'P/N', 'อัตโนมัติ / มือ', 'รวม']];
+    const rows = [['ขอบเขต (หัวข้อ 1.5)', 'โมดูลของกรณีทดสอบ', 'P', 'N', 'P/N', 'อัตโนมัติ/มือ', 'รวม']];
     for (const [sc, ms] of SCOPE) {
       const cs = TC.cases.filter(c => ms.includes(c.module));
       rows.push([sc, ms.join(' · '), String(cs.filter(c => c.type === 'Positive').length), String(cs.filter(c => c.type === 'Negative').length), String(cs.filter(c => c.type === 'Positive/Negative').length),
-        `${cs.filter(c => c.method === 'auto').length} / ${cs.filter(c => c.method === 'manual').length}`, String(cs.length)]);
+        `${cs.filter(c => c.method === 'auto').length}/${cs.filter(c => c.method === 'manual').length}`, String(cs.length)]);
     }
-    rows.push(['รวม', '', String(V.TC_POS), String(V.TC_NEG), String(V.TC_BOTH), `${V.TC_AUTO} / ${V.TC_MANUAL}`, String(V.TC_TOTAL)]);
+    rows.push(['รวม', '', String(V.TC_POS), String(V.TC_NEG), String(V.TC_BOTH), `${V.TC_AUTO}/${V.TC_MANUAL}`, String(V.TC_TOTAL)]);
     body.push(tcap(key, cap)); body.push(table([92, 150, 28, 28, 30, 55, 32], rows, { center: [2, 3, 4, 5, 6] })); body.push(P('', { spacing: { after: 120 } }));
     i++; continue;
   }
@@ -247,7 +247,7 @@ const absTh = [
   P('บทคัดย่อ', { bold: true, size: 40, align: C, spacing: { after: 120 } }),
   ind('ปริญญานิพนธ์ฉบับนี้มีวัตถุประสงค์เพื่อพัฒนาระบบบริหารจัดการคลังสินค้าไอที (IT Products Store Management System) สำหรับร้านขายอุปกรณ์คอมพิวเตอร์และสินค้าไอที ระบบประกอบด้วย 2 ส่วนที่ใช้ฐานข้อมูลเดียวกัน ได้แก่ หน้าร้านออนไลน์ COREPICK ที่ลูกค้าค้นหาสินค้า จัดสเปคคอมพิวเตอร์โดยระบบตรวจความเข้ากันได้ให้ สั่งซื้อ ชำระเงินด้วย PromptPay QR ติดตามคำสั่งซื้อ แจ้งเคลมสินค้า และแชทสอบถามร้านโดยมีผู้ช่วย AI ตอบก่อน และระบบหลังร้านสำหรับพนักงาน ครอบคลุมสินค้าและราคา คำสั่งซื้อและการจัดส่งด้วย Serial Number คลังสินค้า การจัดซื้อและอนุมัติ คูปองและโปรโมชั่น การรับประกันและเคลมสินค้า รายงานยอดขาย บัญชีผู้ใช้และสิทธิ์ และ Audit Log โดยแบ่งพนักงานเป็น 6 บทบาท และแต่ละบทบาทเห็นเฉพาะเมนูที่มีสิทธิ์'),
   ind(`ระบบพัฒนาเป็นเว็บแอปพลิเคชันด้วย Next.js 16, React 19 และภาษา TypeScript จัดเก็บข้อมูลด้วยระบบจัดการฐานข้อมูล PostgreSQL ผ่าน Prisma ORM ส่งอีเมลแจ้งเตือนลูกค้าผ่าน SMTP และใช้ Claude API เป็นผู้ช่วยตอบแชท ใช้งานได้ทั้งบนคอมพิวเตอร์และโทรศัพท์มือถือ การพัฒนาใช้วงจรการพัฒนาระบบ (SDLC) 5 ขั้นตอน ทำงานร่วมกัน 2 คนผ่าน Git และ GitHub และทดสอบระบบด้วยกรณีทดสอบ ${V.TC_TOTAL} กรณี ซึ่งตรวจด้วยเทสต์อัตโนมัติแบบ End-to-End ของ Playwright จำนวน ${V.AUTO_TOTAL} เทสต์ที่รันทุกครั้งที่มีการแก้ไขโค้ด และผ่านทุกกรณี`),
-  ind('ผลการพัฒนาพบว่า ลูกค้าเห็นราคาและจำนวนสินค้าคงเหลือที่ถูกต้องตลอดเวลา เมื่อสั่งซื้อ ระบบจองสต็อกไว้ 15 นาทีและสร้าง QR ตามยอดเงินจริง เมื่อได้รับการยืนยันการชำระเงินที่มีลายเซ็นถูกต้อง สถานะคำสั่งซื้อจะเปลี่ยนเองโดยไม่ต้องตรวจสลิป และลูกค้าได้รับใบเสร็จรับเงิน / ใบกำกับภาษีอย่างย่อทางอีเมล สินค้าที่ส่งออกทุกชิ้นถูกผูกกับ Serial Number ทำให้ตรวจประกันและเคลมได้จากเครื่องที่ขายจริง ราคา Flash Sale แสดงตรงกันทุกหน้า ใบขอซื้ออนุมัติ 1–2 ขั้นตามวงเงินโดยมีการแบ่งแยกหน้าที่ ทุกการกระทำถูกบันทึกใน Audit Log ที่แก้ไขหรือลบไม่ได้ และผู้บริหารติดตามยอดขาย กำไร และสถานะร้านได้จากแดชบอร์ด'),
+  ind('ผลการพัฒนาพบว่า ลูกค้าเห็นราคาและจำนวนสินค้าคงเหลือที่ถูกต้องตลอดเวลา เมื่อสั่งซื้อ ระบบจองสต็อกไว้ 15 นาทีและสร้าง QR ตามยอดเงินจริง เมื่อได้รับการยืนยันการชำระเงินที่มีลายเซ็นถูกต้อง สถานะคำสั่งซื้อจะเปลี่ยนเองโดยไม่ต้องตรวจสลิป และลูกค้าได้รับใบเสร็จรับเงิน/ใบกำกับภาษีอย่างย่อทางอีเมล สินค้าที่ส่งออกทุกชิ้นถูกผูกกับ Serial Number ทำให้ตรวจประกันและเคลมได้จากเครื่องที่ขายจริง ราคา Flash Sale แสดงตรงกันทุกหน้า ใบขอซื้ออนุมัติ 1–2 ขั้นตามวงเงินโดยมีการแบ่งแยกหน้าที่ ทุกการกระทำถูกบันทึกใน Audit Log ที่แก้ไขหรือลบไม่ได้ และผู้บริหารติดตามยอดขาย กำไร และสถานะร้านได้จากแดชบอร์ด'),
   ...blank(1),
   para([run('คำสำคัญ: ', { bold: true }), run('ระบบร้านค้าออนไลน์, ระบบบริหารคลังสินค้า, PromptPay QR, การรับประกันสินค้าด้วย Serial Number, การควบคุมสิทธิ์ตามบทบาท, ผู้ช่วยแชท AI')]),
 ];
