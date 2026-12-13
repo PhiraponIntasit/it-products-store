@@ -14,7 +14,9 @@ const TEXTW = 11906 - 2160 - 1440; // A4 width − left 1.5" − right 1"
 const sizeOf = f => { const b = fs.readFileSync(f); if (b[0] === 0x89) return [b.readUInt32BE(16), b.readUInt32BE(20)];
   let i = 2; while (i < b.length) { const m = b[i + 1], len = b.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xc3) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + len; } };
 
-const run = (t, o = {}) => new TextRun({ text: t, font: FONT, size: o.size || SZ, bold: o.bold, italics: o.italics, color: o.color });
+// Only TH Sarabun New in the book: symbols the font lacks are written with ones it has
+const glyphs = t => String(t).replace(/→/g, '›').replace(/●/g, '√').replace(/○/g, '(√)').replace(/ ?☰/g, '');
+const run = (t, o = {}) => new TextRun({ text: glyphs(t), font: FONT, size: o.size || SZ, bold: o.bold, italics: o.italics, color: o.color });
 const para = (children, o = {}) => new Paragraph({ children: Array.isArray(children) ? children : [children], ...o });
 const P = (t, o = {}) => para(run(t, o), { alignment: o.align, indent: o.indent, spacing: { after: 0, ...(o.spacing||{}), ...LS(o.size) }, keepNext: o.keepNext, pageBreakBefore: o.pageBreakBefore, tabStops: o.tabStops });
 
@@ -77,7 +79,7 @@ function table(widthsPt, rows, opts = {}) {
     width: { size: TEXTW, type: WidthType.DXA }, columnWidths: w,
     rows: rows.map((r, i) => r.group ? new TableRow({ cantSplit: true, children: [new TableCell({
         columnSpan: w.length, width: { size: TEXTW, type: WidthType.DXA }, borders, shading: { type: ShadingType.CLEAR, fill: 'F2F2F2', color: 'auto' },
-        margins: { top: 30, bottom: 30, left: 90, right: 90 }, children: [P(r.group, { size: opts.small ? 26 : TSZ, bold: true, keepNext: true })] })] }) : new TableRow({
+        margins: { top: 30, bottom: 30, left: 90, right: 90 }, children: [P(r.group, { size: TSZ, bold: true, keepNext: true })] })] }) : new TableRow({
       tableHeader: i === 0, cantSplit: true,
       children: r.map((c, j) => new TableCell({
         width: { size: w[j], type: WidthType.DXA }, borders,
@@ -85,7 +87,7 @@ function table(widthsPt, rows, opts = {}) {
         verticalMerge: merge[i][j] === 'r' ? VerticalMergeType.RESTART : merge[i][j] === 'c' ? VerticalMergeType.CONTINUE : undefined,
         verticalAlign: i === 0 ? VerticalAlign.CENTER : VerticalAlign.TOP,
         margins: { top: 30, bottom: 30, left: 90, right: 90 },
-        children: (c === '^' ? [''] : String(c).split('~')).map(t => P(t, { size: opts.small ? 26 : TSZ, bold: i === 0,
+        children: (c === '^' ? [''] : String(c).split('~')).map(t => P(t, { size: TSZ, bold: i === 0,
           align: i === 0 || center.includes(j) ? AlignmentType.CENTER : AlignmentType.LEFT })),
       })),
     })),
