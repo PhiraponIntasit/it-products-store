@@ -4,8 +4,8 @@ const fs = require('fs'), path = require('path');
 const d = require('docx');
 const { Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, WidthType, AlignmentType,
   BorderStyle, ShadingType, VerticalMergeType, VerticalAlign, Header, PageNumber, NumberFormat, TabStopType,
-  LevelFormat, PageBreak, HeightRule, LineRuleType } = d;
-const LS = (sz) => ({ line: Math.round((sz||32)/32*426), lineRule: LineRuleType.EXACT });
+  LevelFormat, PageBreak, HeightRule, LineRuleType, TableLayoutType } = d;
+const LS = (sz) => ({ line: Math.round((sz||32)/32*426), lineRule: LineRuleType.AT_LEAST });
 
 const DIR = __dirname, MEDIA = path.join(DIR, 'media');
 const PAGES = process.argv[2] && fs.existsSync(process.argv[2]) ? JSON.parse(fs.readFileSync(process.argv[2])) : {};
@@ -76,7 +76,7 @@ function table(widthsPt, rows, opts = {}) {
   const merge = rows.map(r => r.group ? [] : r.map(() => null));
   rows.forEach((r, i) => !r.group && r.forEach((c, j) => { if (c === '^') { merge[i][j] = 'c'; let k = i - 1; while (merge[k][j] === 'c') k--; merge[k][j] = 'r'; } }));
   return new Table({
-    width: { size: TEXTW, type: WidthType.DXA }, columnWidths: w,
+    width: { size: TEXTW, type: WidthType.DXA }, columnWidths: w, layout: TableLayoutType.FIXED,
     rows: rows.map((r, i) => r.group ? new TableRow({ cantSplit: true, children: [new TableCell({
         columnSpan: w.length, width: { size: TEXTW, type: WidthType.DXA }, borders, shading: { type: ShadingType.CLEAR, fill: 'F2F2F2', color: 'auto' },
         margins: { top: 30, bottom: 30, left: 90, right: 90 }, children: [P(r.group, { size: TSZ, bold: true, keepNext: true })] })] }) : new TableRow({
@@ -297,4 +297,4 @@ const doc = new Document({
   ],
 });
 fs.writeFileSync(path.join(DIR, 'meta.json'), JSON.stringify({ toc, figs, tbls }, null, 0));
-Packer.toBuffer(doc).then(b => { fs.writeFileSync(path.join(DIR, 'thesis.docx'), b); console.log('ok', figs.length, 'figs', tbls.length, 'tables', toc.length, 'toc'); });
+Packer.toBuffer(doc).then(b => { fs.writeFileSync(path.join(DIR, 'thesis.docx'), b); require('child_process').execFileSync('python3', [path.join(DIR, 'embed_fonts.py'), path.join(DIR, 'thesis.docx')], { stdio: 'inherit' }); console.log('ok', figs.length, 'figs', tbls.length, 'tables', toc.length, 'toc'); });
