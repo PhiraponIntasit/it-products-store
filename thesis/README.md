@@ -1,6 +1,6 @@
 # ต้นฉบับเล่มปริญญานิพนธ์ (branch นี้ไม่ merge เข้า main)
 
-ผลลัพธ์ล่าสุดอยู่ใน `output/`: `IT-Products-Store-Thesis_10.pdf` (128 หน้า; ฉบับก่อนหน้าอยู่ในประวัติ git), `.docx` และ `COREPICK-Test-Cases.xlsx` (135 กรณี)
+ผลลัพธ์ล่าสุดอยู่ใน `output/`: `IT-Products-Store-Thesis_11.pdf` (126 หน้า; ฉบับก่อนหน้าอยู่ในประวัติ git), `.docx` และ `COREPICK-Test-Cases.xlsx` (135 กรณี)
 
 ## โครงสร้าง
 | ไฟล์ | หน้าที่ |
