@@ -49,6 +49,20 @@ const refs = t => t.replace(/\{fig:(\w+)\}/g, (_, k) => { if (!figNo[k]) throw E
   .replace(/\{tbl:(\w+)\}/g, (_, k) => { if (!tblNo[k]) throw Error('tbl ' + k); return `ตารางที่ ${tblNo[k]}`; });
 
 const toc = [], figs = [], tbls = []; // for the lists
+// Test-case categories (section 4.3): every module belongs to exactly one
+const TC_CATS = [
+  ['หมวดที่ 1 การเข้าสู่ระบบและสิทธิ์การใช้งาน', ['เข้าสู่ระบบพนักงาน', 'จัดการผู้ใช้', 'สิทธิ์ตามบทบาท', 'เมนูและการแสดงผลหลังร้าน']],
+  ['หมวดที่ 2 หน้าร้านและบัญชีลูกค้า', ['หน้าร้าน', 'บัญชีลูกค้า', 'ตะกร้าสินค้า', 'จัดสเปคคอม']],
+  ['หมวดที่ 3 การขาย การชำระเงิน และการจัดส่ง', ['สั่งซื้อและชำระเงิน', 'คูปองและโปรโมชั่น', 'คำสั่งซื้อ (หลังร้าน)']],
+  ['หมวดที่ 4 สินค้า คลังสินค้า และการจัดซื้อ', ['จัดการสินค้า', 'คลังสินค้า', 'จัดซื้อ']],
+  ['หมวดที่ 5 บริการหลังการขาย', ['เคลมสินค้า', 'ประกันสินค้า']],
+  ['หมวดที่ 6 การสื่อสารกับลูกค้า', ['แชทลูกค้า', 'อีเมลแจ้งเตือน', 'ผู้ช่วย AI (Claude)']],
+  ['หมวดที่ 7 รายงานและการจัดการลูกค้า', ['รายงานและแดชบอร์ด', 'จัดการลูกค้า (หลังร้าน)']],
+  ['หมวดที่ 8 การทำงานบนระบบจริง', ['ระบบจริง (Production)']],
+];
+{ const used = TC_CATS.flatMap(c => c[1]); const miss = [...new Set(TC.cases.map(c => c.module))].filter(m => !used.includes(m));
+  if (miss.length || used.length !== new Set(used).size) throw Error('TC_CATS mismatch: ' + miss); }
+const tcOfCat = cat => TC.cases.filter(c => cat[1].includes(c.module)).sort((a, b) => cat[1].indexOf(a.module) - cat[1].indexOf(b.module));
 const border = { style: BorderStyle.SINGLE, size: 4, color: '8C8C8C' };
 const borders = { top: border, bottom: border, left: border, right: border };
 
@@ -57,11 +71,13 @@ function table(widthsPt, rows, opts = {}) {
   const w = widthsPt.map(x => Math.round(x / tot * TEXTW)); w[w.length - 1] += TEXTW - w.reduce((a, b) => a + b, 0);
   const center = opts.center || [];
   // vertical merges: '^' continues the cell above
-  const merge = rows.map(r => r.map(() => null));
-  rows.forEach((r, i) => r.forEach((c, j) => { if (c === '^') { merge[i][j] = 'c'; let k = i - 1; while (merge[k][j] === 'c') k--; merge[k][j] = 'r'; } }));
+  const merge = rows.map(r => r.group ? [] : r.map(() => null));
+  rows.forEach((r, i) => !r.group && r.forEach((c, j) => { if (c === '^') { merge[i][j] = 'c'; let k = i - 1; while (merge[k][j] === 'c') k--; merge[k][j] = 'r'; } }));
   return new Table({
     width: { size: TEXTW, type: WidthType.DXA }, columnWidths: w,
-    rows: rows.map((r, i) => new TableRow({
+    rows: rows.map((r, i) => r.group ? new TableRow({ cantSplit: true, children: [new TableCell({
+        columnSpan: w.length, width: { size: TEXTW, type: WidthType.DXA }, borders, shading: { type: ShadingType.CLEAR, fill: 'F2F2F2', color: 'auto' },
+        margins: { top: 30, bottom: 30, left: 90, right: 90 }, children: [P(r.group, { size: opts.small ? 26 : TSZ, bold: true, keepNext: true })] })] }) : new TableRow({
       tableHeader: i === 0, cantSplit: true,
       children: r.map((c, j) => new TableCell({
         width: { size: w[j], type: WidthType.DXA }, borders,
@@ -134,10 +150,16 @@ while (i < lines.length) {
   }
   if (l.startsWith('!tcsummary ')) {
     const [key, cap] = l.slice(11).split('|');
-    const mods = []; for (const c of TC.cases) { let m = mods.find(x => x.m === c.module); if (!m) mods.push(m = { m: c.module, n: 0, p: 0, f: 0 }); m.n++; c.status === 'ผ่าน' ? m.p++ : m.f++; }
-    const rows = [['ลำดับ', 'โมดูล', 'จำนวนกรณีทดสอบ', 'ผ่าน', 'ไม่ผ่าน'], ...mods.map((m, k) => [String(k + 1), m.m, String(m.n), String(m.p), String(m.f)]),
-      ['', 'รวม', String(V.TC_TOTAL), String(V.TC_PASS), String(V.TC_TOTAL - V.TC_PASS)]];
-    body.push(tcap(key, cap)); body.push(table([40, 195, 70, 55, 55], rows, { center: [0, 2, 3, 4] })); body.push(P('', { spacing: { after: 120 } }));
+    const cnt = cs => [cs.length, cs.filter(c => c.type === 'Positive').length, cs.filter(c => c.type === 'Negative').length, cs.filter(c => c.type === 'Positive/Negative').length,
+      cs.filter(c => c.method === 'auto').length, cs.filter(c => c.method !== 'auto').length, cs.filter(c => c.status === 'ผ่าน').length, cs.filter(c => c.status !== 'ผ่าน').length].map(String);
+    const rows = [['ที่', 'โมดูล', 'จำนวน~กรณี', 'P', 'N', 'P/N', 'อัตโนมัติ', 'มือ /~สคริปต์', 'ผ่าน', 'ไม่~ผ่าน']]; let k = 0;
+    for (const cat of TC_CATS) {
+      rows.push({ group: cat[0] });
+      for (const m of cat[1]) rows.push([String(++k), m, ...cnt(TC.cases.filter(c => c.module === m))]);
+      rows.push(['', 'รวมหมวด', ...cnt(tcOfCat(cat))]);
+    }
+    rows.push(['', 'รวมทั้งหมด', ...cnt(TC.cases)]);
+    body.push(tcap(key, cap)); body.push(table([26, 150, 42, 24, 24, 30, 50, 46, 32, 34], rows, { center: [0, 2, 3, 4, 5, 6, 7, 8, 9], small: true })); body.push(P('', { spacing: { after: 120 } }));
     i++; continue;
   }
   if (l.startsWith('!tccover ')) {
@@ -168,7 +190,9 @@ while (i < lines.length) {
   }
   if (l.startsWith('!tclist ')) {
     const [key, cap] = l.slice(8).split('|');
-    const rows = [['รหัส', 'หัวข้อทดสอบ', 'ข้อมูลทดสอบ', 'ผลที่คาดหวัง', 'ผล'], ...TC.cases.map(c => [c.id + '~(' + (c.type === 'Positive' ? 'P' : c.type === 'Negative' ? 'N' : 'P/N') + ')', c.title.replace(/\n/g, '~'), c.data.replace(/\n/g, '~'), c.expected.replace(/ · |\n/g, '~'), c.status + '~(' + (c.method === 'auto' ? 'อัตโนมัติ' : c.module.startsWith('ผู้ช่วย AI') ? 'สคริปต์' : 'ระบบจริง') + ')'])];
+    const row = c => [c.id + '~(' + (c.type === 'Positive' ? 'P' : c.type === 'Negative' ? 'N' : 'P/N') + ')', c.title.replace(/\n/g, '~'), c.data.replace(/\n/g, '~'), c.expected.replace(/ · |\n/g, '~'), c.status + '~(' + (c.method === 'auto' ? 'อัตโนมัติ' : c.module.startsWith('ผู้ช่วย AI') ? 'สคริปต์' : 'ระบบจริง') + ')'];
+    const rows = [['รหัส', 'หัวข้อทดสอบ', 'ข้อมูลทดสอบ', 'ผลที่คาดหวัง', 'ผล']];
+    for (const cat of TC_CATS) { const cs = tcOfCat(cat); rows.push({ group: `${cat[0]} (${cs.length} กรณี)` }); rows.push(...cs.map(row)); }
     body.push(tcap(key, cap)); body.push(table([60, 112, 82, 118, 43], rows, { center: [4], small: true })); body.push(P('', { spacing: { after: 120 } }));
     i++; continue;
   }
